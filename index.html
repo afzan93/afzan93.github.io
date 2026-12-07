@@ -7,6 +7,27 @@
 :root{font:16px/1.5 system-ui,sans-serif;color:#17293d;background:#eef3f7;--accent:#096a62;--line:#d3e0e9}
 *{box-sizing:border-box}body{margin:0}header{background:#13283b;color:white;border-bottom:4px solid #32c5ae}header div,main{max-width:1320px;margin:auto;padding:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4vw,2.7rem);letter-spacing:-.045em}header p{color:#c0d3e1}
 main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:20px;align-items:start}.panel,.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:20px}.results{display:grid;gap:16px}h2{font-size:1.2rem}h3{font-size:1rem}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}label{font-size:.875rem;font-weight:650;display:block}input,textarea{display:block;width:100%;font:inherit;border:1px solid #a8bdcb;color:inherit;background:#fbfdff;border-radius:8px;padding:8px;margin-top:4px}textarea{resize:vertical;min-height:184px;font: .95rem/1.6 ui-monospace,monospace}.hint,small{color:#4c6275;font-size:.875rem}.hint{margin:5px 0 9px}.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}button{font:inherit;font-weight:650;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;background:white;color:var(--accent);cursor:pointer}button[type=submit]{background:var(--accent);color:white;flex:1}button:hover{filter:brightness(.92)}:focus-visible{outline:3px solid #00a890;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{padding:14px}.metric output{display:block;font-size:clamp(1.15rem,3vw,1.9rem);font-weight:750;font-variant-numeric:tabular-nums}.notice{margin-top:10px;color:#9e3024;font-size:.9rem}.chart{margin-top:14px;width:100%;height:255px;display:block}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;color:#4c6275}.legend span::before{content:"";display:inline-block;width:15px;border-top:2px solid var(--ink);vertical-align:middle;margin-right:5px}.legend .dashed::before{border-top-style:dashed}.stats{margin-top:7px;font-size:.875rem;color:#4c6275}details summary{cursor:pointer;font-weight:650}details p{margin-top:8px;font-size:.9rem}@media(max-width:800px){main{grid-template-columns:1fr}header div,main{padding:16px}}@media(max-width:430px){.metrics{grid-template-columns:repeat(2,1fr)}.panel{padding:14px}}
+
+[hidden]{display:none!important}.conclusion{margin-top:10px;border-left:3px solid #30a69b;padding-left:10px;color:#30495d;font-size:.9rem;overflow-wrap:anywhere}
+.report-controls{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.report-controls select{display:block;font:inherit;max-width:100%;padding:7px;margin-top:4px;color:inherit;background:#fbfdff;border:1px solid #a8bdcb;border-radius:7px}
+#printReport{display:none}
+@page{size:auto;margin:10mm}
+@media print{
+  body{background:white;color:#17293d}
+  body>header,body>main{display:none}
+  #printReport{display:block;font:9pt/1.25 system-ui,sans-serif}
+  #printReport h1{font-size:18pt;margin:0}
+  #printReport h2{font-size:11pt;margin:0}
+  #printReport p{margin:2mm 0}
+  #printReport table{width:100%;border-collapse:collapse;table-layout:fixed;margin:3mm 0}
+  #printReport th,#printReport td{padding:1.2mm 2mm;border:1px solid #afbfcc;text-align:left;overflow-wrap:anywhere}
+  #printReport th{width:24%}
+  #printReport section{break-inside:avoid;margin-top:3mm}
+  #printReport .report-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4mm}
+  #printReport .report-chart{width:100%;height:38mm;object-fit:contain;object-position:left center;display:block}
+  #printReport .report-bell{height:48mm;max-width:155mm}
+  #printReport .conclusion{font-size:8.5pt}
+}
 </style>
 <header><div><h1>Process Capability</h1><p><strong>Developed by NUR AFZAN</strong></p><p>Calculate Cp and Cpk and track variation with I–MR control charts.</p></div></header>
 <main>
@@ -25,17 +46,34 @@ main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:20
 </form>
 <section class="results" aria-label="Analysis results">
 <div class="metrics" aria-live="polite">
-<div class="metric"><h3>Cp</h3><output id="cp">—</output></div>
-<div class="metric"><h3>Cpk</h3><output id="cpk">—</output></div>
-<div class="metric"><h3>Mean</h3><output id="mean">—</output></div>
-<div class="metric"><h3>Readings</h3><output id="count">—</output></div>
+<div class="metric"><h3>Cp</h3><output id="cp">—</output><p class="conclusion" id="cpNote" hidden></p></div>
+<div class="metric"><h3>Cpk</h3><output id="cpk">—</output><p class="conclusion" id="cpkNote" hidden></p></div>
+<div class="metric"><h3>Mean</h3><output id="mean">—</output><p class="conclusion" id="meanNote" hidden></p></div>
+<div class="metric"><h3>Readings</h3><output id="count">—</output><p class="conclusion" id="countNote" hidden></p></div>
 </div>
 <div class="panel" id="empty"><h2>SPC charts</h2><p>Enter at least two readings or load the example to see the charts.</p></div>
-<div class="panel" id="individual" hidden><h2>Individuals chart</h2><p class="stats" id="iStats"></p><canvas class="chart" id="iChart" role="img" aria-label="Individuals chart"></canvas><div class="legend"><span style="--ink:#096a62">Readings</span><span class="dashed" style="--ink:#b34331">Control limits</span><span class="dashed" style="--ink:#6955aa">Spec limits</span><span class="dashed" style="--ink:#2466a4">Nominal</span></div></div>
-<div class="panel" id="moving" hidden><h2>Moving range chart</h2><p class="stats" id="mrStats"></p><canvas class="chart" id="mrChart" role="img" aria-label="Moving range chart"></canvas><div class="legend"><span style="--ink:#096a62">Moving ranges</span><span class="dashed" style="--ink:#b34331">Control limits</span></div></div>
+<div class="panel" id="individual" hidden><h2>Individuals chart</h2><p class="stats" id="iStats"></p><canvas class="chart" id="iChart" role="img" aria-label="Individuals chart"></canvas><p class="conclusion" id="iNote"></p><div class="legend"><span style="--ink:#096a62">Readings</span><span class="dashed" style="--ink:#b34331">Control limits</span><span class="dashed" style="--ink:#6955aa">Spec limits</span><span class="dashed" style="--ink:#2466a4">Nominal</span></div></div>
+<div class="panel" id="moving" hidden><h2>Moving range chart</h2><p class="stats" id="mrStats"></p><canvas class="chart" id="mrChart" role="img" aria-label="Moving range chart"></canvas><p class="conclusion" id="mrNote"></p><div class="legend"><span style="--ink:#096a62">Moving ranges</span><span class="dashed" style="--ink:#b34331">Control limits</span></div></div>
+<div class="panel" id="bell" hidden>
+  <h2>Capability bell curve</h2>
+  <p class="stats" id="bellStats"></p>
+  <canvas class="chart" id="bellChart" role="img" aria-label="Estimated capability bell curve"></canvas>
+  <div class="legend"><span style="--ink:#096a62">Estimated distribution and mean</span><span class="dashed" style="--ink:#6955aa">Min and max limits</span><span class="dashed" style="--ink:#2466a4">Nominal</span></div>
+  <p class="conclusion" id="bellNote"></p>
+</div>
+<div class="panel report-controls" id="reportControls" hidden>
+  <label>Report format
+    <select id="reportMode">
+      <option value="summary">Tables and graphs with conclusions</option>
+      <option value="values">Tables and graphs only</option>
+    </select>
+  </label>
+  <button id="printButton" type="button">Print / Save PDF</button>
+</div>
 <details class="panel"><summary>Calculation method</summary><p>For individual readings, within-process sigma is the average absolute difference between consecutive readings divided by 1.128. Cp is the specification width divided by 6 sigma. Cpk is the distance from the mean to the nearer specification limit divided by 3 sigma, with a negative result if the mean lies outside the limits. Nominal is the target shown on the Individuals chart.</p><p>Individuals limits are the mean ± 3 sigma. Moving range limits are zero and 3.267 times the average moving range. Red points signal a reading or moving range beyond its control limits. Check both charts for stability before interpreting capability.</p></details>
 </section>
 </main>
+<article id="printReport" aria-label="Print report"></article>
 <script>
 const byId = id => document.getElementById(id);
 const average = values => values.reduce((sum, value) => sum + value / values.length, 0);
@@ -105,17 +143,114 @@ function chart(canvas, values, lines, start, lower, upper) {
 const control = value => ({ value, color:'#b34331', dash:[6,4] });
 const center = value => ({ value, color:'#657e8f' });
 const spec = value => ({ value, color:'#6955aa', dash:[2,4] });
+const noteIds = ['cpNote','cpkNote','meanNote','countNote'];
+const resultPanels = ['individual','moving','bell','reportControls'];
+const difference = (left, right) => Math.abs(left - right);
+function interpret(result) {
+  const {values, lsl, usl, nom, mean, cp, cpk, sigma, controlCount, specCount, rangeCount} = result;
+  const delta = mean - nom;
+  const offset = difference(mean, nom) <= Number.EPSILON * Math.max(Math.abs(mean), Math.abs(nom), Math.abs(usl-lsl))
+    ? 'The mean is at nominal.'
+    : 'The mean is ' + format(Math.abs(delta)) + (delta < 0 ? ' below nominal, toward the minimum limit.' : ' above nominal, toward the maximum limit.');
+  const lowerDistance = Math.abs(mean - lsl);
+  const upperDistance = Math.abs(usl - mean);
+  const nearest = Math.abs(lowerDistance - upperDistance) <= Number.EPSILON * (usl - lsl) * 4
+    ? 'The mean is equally close to both specification limits.'
+    : 'The ' + (lowerDistance < upperDistance ? 'minimum' : 'maximum') + ' specification limit is closest to the mean.';
+  const limiting = mean - lsl <= usl - mean ? 'minimum' : 'maximum';
+  const stability = controlCount || rangeCount ? ' Review the SPC signals before relying on capability.' : '';
+  const cpNote = !Number.isFinite(cp) ? 'Cp is unavailable with the estimated variation.'
+    : cp >= 1 ? 'The estimated six-sigma spread fits within the specification width if centered.'
+    : 'The estimated six-sigma spread exceeds the specification width, even if centered.';
+  let cpkNote = 'Cpk is unavailable with the estimated variation.';
+  if (Number.isFinite(cpk)) {
+    const fit = cpk < 0 ? 'The mean is outside specifications.'
+      : cpk < 1 ? 'The estimated three-sigma spread reaches past the ' + limiting + ' limit.'
+      : 'The estimated three-sigma spread fits inside both limits.';
+    cpkNote = fit + stability;
+  }
+  return {
+    cpNote, cpkNote, meanNote: offset, countNote: values.length + ' readings in order.',
+    iNote: (controlCount ? controlCount + ' beyond control limits. Investigate those readings.' : 'All readings are within the control limits.') +
+      (specCount ? ' ' + specCount + ' outside specifications.' : ' All readings meet the specification limits.'),
+    mrNote: rangeCount ? rangeCount + ' moving ranges beyond the upper control limit. Investigate the changes between those readings.'
+      : 'All consecutive changes are within the moving range control limits.',
+    bellNote: (sigma ? offset + ' ' + nearest : 'The readings show zero estimated variation. The chart marks the mean and specifications.')
+  };
+}
+function bellChart(canvas, result) {
+  const {mean, sigma, lsl, usl, nom} = result;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width) return;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  const scale = Math.max(Math.abs(mean), Math.abs(lsl), Math.abs(usl), sigma) || 1;
+  const centerValue = mean / scale, spread = sigma / scale;
+  const edgeLow = Math.min(lsl / scale, centerValue - 4 * spread);
+  const edgeHigh = Math.max(usl / scale, centerValue + 4 * spread);
+  const padding = (edgeHigh - edgeLow) * .055;
+  const min = edgeLow - padding, max = edgeHigh + padding;
+  const left = 31, right = width - 20, top = 15, bottom = height - 25;
+  const x = value => left + (value - min) / (max - min) * (right - left);
+  const y = z => bottom - (bottom - top) * Math.exp(-z * z / 2);
+  ctx.beginPath();
+  ctx.strokeStyle = '#8799aa';
+  ctx.moveTo(left,bottom); ctx.lineTo(right,bottom); ctx.stroke();
+  if (spread > 0) {
+    ctx.beginPath();
+    ctx.moveTo(x(centerValue - 4 * spread), bottom);
+    for (let step = 0; step <= 160; step++) {
+      const z = -4 + step / 20;
+      ctx.lineTo(x(centerValue + z * spread), y(z));
+    }
+    ctx.lineTo(x(centerValue + 4 * spread), bottom);
+    ctx.closePath();
+    ctx.fillStyle = '#d4eee9'; ctx.fill();
+    ctx.beginPath();
+    for (let step = 0; step <= 160; step++) {
+      const z = -4 + step / 20;
+      const px = x(centerValue + z * spread);
+      if (step === 0) ctx.moveTo(px,y(z)); else ctx.lineTo(px,y(z));
+    }
+    ctx.strokeStyle = '#096a62'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  const markers = [
+    {value:lsl, label:'Min', color:'#6955aa', dash:[2,4]},
+    {value:usl, label:'Max', color:'#6955aa', dash:[2,4]},
+    {value:mean, label:'Mean', color:'#096a62', dash:[]},
+    {value:nom, label:'Nominal', color:'#2466a4', dash:[7,4]}
+  ];
+  ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 1.5;
+  for (const marker of markers.sort((a,b) => a.value - b.value)) {
+    const px = x(marker.value / scale);
+    ctx.beginPath(); ctx.setLineDash(marker.dash); ctx.strokeStyle = marker.color;
+    ctx.moveTo(px,top); ctx.lineTo(px,bottom); ctx.stroke();
+  }
+  let last = -Infinity;
+  for (const marker of markers) {
+    const px = Math.min(right - 10, Math.max(left + 10, x(marker.value / scale)));
+    if (px - last < 50) continue;
+    ctx.fillStyle = marker.color; ctx.fillText(marker.label,px,bottom+18);
+    last = px;
+  }
+  canvas.setAttribute('aria-label', byId('bellStats').textContent + '. ' + byId('bellNote').textContent);
+}
 function renderCharts() {
   if (!analysis || byId('individual').hidden) return;
   const {values, lsl, usl, nom, ranges, mean, lower, upper, rangeMean, rangeUpper} = analysis;
   chart(byId('iChart'), values, [control(lower), control(upper), center(mean), spec(lsl), spec(usl),
     {value:nom,color:'#2466a4',dash:[8,4]}], 1, lower, upper);
   chart(byId('mrChart'), ranges, [control(0), control(rangeUpper), center(rangeMean)], 2, 0, rangeUpper);
+  bellChart(byId('bellChart'), analysis);
 }
 function resetResults() {
   analysis = undefined;
+  byId('printReport').replaceChildren();
   for (const id of ['cp','cpk','mean','count']) byId(id).textContent = '—';
-  byId('individual').hidden = byId('moving').hidden = true;
+  for (const id of [...resultPanels, ...noteIds]) byId(id).hidden = true;
   byId('empty').hidden = false;
 }
 byId('form').addEventListener('input', () => {
@@ -145,18 +280,90 @@ byId('form').addEventListener('submit', event => {
   const controlCount = values.filter(value => value < result.lower || value > result.upper).length;
   const specCount = values.filter(value => value < lsl || value > usl).length;
   const rangeCount = result.ranges.filter(value => value > result.rangeUpper).length;
+  Object.assign(analysis, {controlCount, specCount, rangeCount,
+    cpl:(result.mean - lsl) / (3 * result.sigma), cpu:(usl - result.mean) / (3 * result.sigma)});
+  analysis.notes = interpret(analysis);
+  for (const [id, note] of Object.entries(analysis.notes)) {
+    byId(id).textContent = note;
+    byId(id).hidden = false;
+  }
+  byId('bellStats').textContent = 'Min ' + format(lsl) + ' · Nominal ' + format(nom) + ' · Max ' + format(usl) +
+    ' · Mean ' + format(result.mean) + ' · Within sigma ' + format(result.sigma) +
+    ' · Cpl ' + format(analysis.cpl) + ' · Cpu ' + format(analysis.cpu) + ' · Normal model';
   byId('iStats').textContent = 'LCL ' + format(result.lower) + ' · Mean ' + format(result.mean) + ' · UCL ' +
     format(result.upper) + ' · ' + controlCount + ' beyond control limits · ' + specCount + ' outside specifications';
   byId('mrStats').textContent = 'LCL 0 · Average range ' + format(result.rangeMean) + ' · UCL ' +
     format(result.rangeUpper) + ' · ' + rangeCount + ' beyond control limits';
   byId('empty').hidden = true;
-  byId('individual').hidden = byId('moving').hidden = false;
+  for (const id of resultPanels) byId(id).hidden = false;
   renderCharts();
 });
 byId('example').addEventListener('click', () => {
   byId('lsl').value = 9.8; byId('nom').value = 10; byId('usl').value = 10.2;
   byId('readings').value = [9.99,10.01,10.03,9.98,10.02,10.04,10.01,10.05,10.02,9.97,10.01,10.02,9.99,10,10.04,10.02,9.98,10.03,10.01,10.04,10.16,10.02,10.03,9.99,10.02].join('\n');
   byId('form').requestSubmit();
+});
+function preparePrint() {
+  if (!analysis) return;
+  const report = byId('printReport');
+  report.replaceChildren();
+  const withNotes = byId('reportMode').value === 'summary';
+  function element(parent, tag, text) {
+    const child = document.createElement(tag);
+    child.textContent = text;
+    parent.appendChild(child);
+    return child;
+  }
+  element(report,'h1','Process Capability Report');
+  element(report,'p','Developed by NUR AFZAN');
+  const table = element(report,'table','');
+  const r = analysis;
+  const rows = [
+    ['Minimum (LSL)',format(r.lsl),'Maximum (USL)',format(r.usl)],
+    ['Nominal',format(r.nom),'Process mean',format(r.mean)],
+    ['Readings',String(r.values.length),'Within sigma',format(r.sigma)],
+    ['Cp',format(r.cp),'Cpk',format(r.cpk)],
+    ['Cpl',format(r.cpl),'Cpu',format(r.cpu)],
+    ['I chart LCL / UCL',format(r.lower) + ' / ' + format(r.upper),'I chart center',format(r.mean)],
+    ['MR LCL / UCL','0 / ' + format(r.rangeUpper),'MR center',format(r.rangeMean)],
+    ['I chart signals',String(r.controlCount),'MR chart signals',String(r.rangeCount)],
+    ['Outside specifications',String(r.specCount),'Mean minus nominal',format(r.mean-r.nom)]
+  ];
+  for (const row of rows) {
+    const tr = element(table,'tr','');
+    row.forEach((value,index) => element(tr,index % 2 ? 'td' : 'th',value));
+  }
+  if (withNotes) {
+    const summary = element(report,'section','');
+    element(summary,'h2','Capability conclusions');
+    element(summary,'p','Cp: ' + r.notes.cpNote + ' Cpk: ' + r.notes.cpkNote);
+    element(summary,'p',r.notes.meanNote + ' ' + r.notes.countNote);
+  }
+  const grid = element(report,'div','');
+  grid.className = 'report-charts';
+  for (const [parent,title,chartId,note,legend] of [
+    [grid,'Individuals chart','iChart',r.notes.iNote,'Red dashed: control limits · Purple dotted: specification limits · Blue dashed: nominal'],
+    [grid,'Moving range chart','mrChart',r.notes.mrNote,'Red dashed: control limits'],
+    [report,'Capability bell curve','bellChart',r.notes.bellNote,'Green: distribution and mean · Purple dotted: specification limits · Blue dashed: nominal']
+  ]) {
+    const section = element(parent,'section','');
+    element(section,'h2',title);
+    const img = element(section,'img','');
+    img.src = byId(chartId).toDataURL();
+    img.alt = title;
+    img.className = 'report-chart' + (chartId === 'bellChart' ? ' report-bell' : '');
+    element(section,'p',legend);
+    if (withNotes) element(section,'p',note).className = 'conclusion';
+  }
+}
+byId('printButton').addEventListener('click', () => {
+  if (!analysis) return;
+  preparePrint();
+  Promise.all(Array.from(byId('printReport').querySelectorAll('img'), image => image.decode().catch(() => {})))
+    .then(() => window.print());
+});
+window.addEventListener('beforeprint', () => {
+  if (analysis && !byId('printReport').firstChild) preparePrint();
 });
 new ResizeObserver(renderCharts).observe(byId('empty').parentElement);
 </script>
