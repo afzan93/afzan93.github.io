@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process Capability | NUR AFZAN</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#17293d;background:#eef3f7;--accent:#096a62;--line:#d3e0e9}
+*{box-sizing:border-box}body{margin:0}header{background:#13283b;color:white;border-bottom:4px solid #32c5ae}header div,main{max-width:1320px;margin:auto;padding:24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4vw,2.7rem);letter-spacing:-.045em}header p{color:#c0d3e1}
+main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:20px;align-items:start}.panel,.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:20px}.results{display:grid;gap:16px}h2{font-size:1.2rem}h3{font-size:1rem}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}label{font-size:.875rem;font-weight:650;display:block}input,textarea{display:block;width:100%;font:inherit;border:1px solid #a8bdcb;color:inherit;background:#fbfdff;border-radius:8px;padding:8px;margin-top:4px}textarea{resize:vertical;min-height:184px;font: .95rem/1.6 ui-monospace,monospace}.hint,small{color:#4c6275;font-size:.875rem}.hint{margin:5px 0 9px}.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}button{font:inherit;font-weight:650;border:1px solid var(--accent);border-radius:8px;padding:8px 12px;background:white;color:var(--accent);cursor:pointer}button[type=submit]{background:var(--accent);color:white;flex:1}button:hover{filter:brightness(.92)}:focus-visible{outline:3px solid #00a890;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{padding:14px}.metric output{display:block;font-size:clamp(1.15rem,3vw,1.9rem);font-weight:750;font-variant-numeric:tabular-nums}.notice{margin-top:10px;color:#9e3024;font-size:.9rem}.chart{margin-top:14px;width:100%;height:255px;display:block}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;color:#4c6275}.legend span::before{content:"";display:inline-block;width:15px;border-top:2px solid var(--ink);vertical-align:middle;margin-right:5px}.legend .dashed::before{border-top-style:dashed}.stats{margin-top:7px;font-size:.875rem;color:#4c6275}details summary{cursor:pointer;font-weight:650}details p{margin-top:8px;font-size:.9rem}@media(max-width:800px){main{grid-template-columns:1fr}header div,main{padding:16px}}@media(max-width:430px){.metrics{grid-template-columns:repeat(2,1fr)}.panel{padding:14px}}
+</style>
+<header><div><h1>Process Capability</h1><p><strong>Developed by NUR AFZAN</strong></p><p>Calculate Cp and Cpk and track variation with I–MR control charts.</p></div></header>
+<main>
+<form class="panel" id="form">
+<h2>Specification &amp; readings</h2>
+<div class="fields">
+<label>Min (LSL)<input id="lsl" type="number" step="any" required></label>
+<label>Nominal<input id="nom" type="number" step="any" required></label>
+<label>Max (USL)<input id="usl" type="number" step="any" required></label>
+</div>
+<label for="readings">Individual measurements</label>
+<p class="hint" id="hint">Use the same units as the limits. Paste readings in measurement order, separated by commas, spaces, or new lines.</p>
+<textarea id="readings" aria-describedby="hint" placeholder="10.02&#10;9.99&#10;10.04" required></textarea>
+<div class="actions"><button type="submit">Calculate</button><button id="example" type="button">Load example</button></div>
+<p class="notice" role="alert" id="error"></p>
+</form>
+<section class="results" aria-label="Analysis results">
+<div class="metrics" aria-live="polite">
+<div class="metric"><h3>Cp</h3><output id="cp">—</output></div>
+<div class="metric"><h3>Cpk</h3><output id="cpk">—</output></div>
+<div class="metric"><h3>Mean</h3><output id="mean">—</output></div>
+<div class="metric"><h3>Readings</h3><output id="count">—</output></div>
+</div>
+<div class="panel" id="empty"><h2>SPC charts</h2><p>Enter at least two readings or load the example to see the charts.</p></div>
+<div class="panel" id="individual" hidden><h2>Individuals chart</h2><p class="stats" id="iStats"></p><canvas class="chart" id="iChart" role="img" aria-label="Individuals chart"></canvas><div class="legend"><span style="--ink:#096a62">Readings</span><span class="dashed" style="--ink:#b34331">Control limits</span><span class="dashed" style="--ink:#6955aa">Spec limits</span><span class="dashed" style="--ink:#2466a4">Nominal</span></div></div>
+<div class="panel" id="moving" hidden><h2>Moving range chart</h2><p class="stats" id="mrStats"></p><canvas class="chart" id="mrChart" role="img" aria-label="Moving range chart"></canvas><div class="legend"><span style="--ink:#096a62">Moving ranges</span><span class="dashed" style="--ink:#b34331">Control limits</span></div></div>
+<details class="panel"><summary>Calculation method</summary><p>For individual readings, within-process sigma is the average absolute difference between consecutive readings divided by 1.128. Cp is the specification width divided by 6 sigma. Cpk is the distance from the mean to the nearer specification limit divided by 3 sigma, with a negative result if the mean lies outside the limits. Nominal is the target shown on the Individuals chart.</p><p>Individuals limits are the mean ± 3 sigma. Moving range limits are zero and 3.267 times the average moving range. Red points signal a reading or moving range beyond its control limits. Check both charts for stability before interpreting capability.</p></details>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const average = values => values.reduce((sum, value) => sum + value / values.length, 0);
+const format = value => Number.isFinite(value) ? Number(value.toPrecision(6)).toString() : '—';
+let analysis;
+function calculate(values, lsl, usl) {
+  const ranges = values.slice(1).map((value, index) => Math.abs(value - values[index]));
+  const mean = average(values);
+  const rangeMean = average(ranges);
+  const sigma = rangeMean / 1.128;
+  return { ranges, mean, rangeMean, sigma, lower: mean - 3 * sigma,
+    upper: mean + 3 * sigma, rangeUpper: 3.267 * rangeMean,
+    cp: (usl - lsl) / (6 * sigma),
+    cpk: Math.min(usl - mean, mean - lsl) / (3 * sigma) };
+}
+function chart(canvas, values, lines, start, lower, upper) {
+  const width = canvas.clientWidth, height = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
+  if (width < 1) return;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  let min = Infinity, max = -Infinity;
+  for (const value of values.concat(lines.map(line => line.value))) {
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+  }
+  const padding = (max - min) * .1 || Math.max(Math.abs(min) * .1, .1);
+  min = Math.max(-Number.MAX_VALUE, min - padding);
+  max = Math.min(Number.MAX_VALUE, max + padding);
+  const scale = Math.max(Math.abs(max), Math.abs(min)) || 1;
+  const span = max / scale - min / scale;
+  const left = width < 400 ? 72 : 90, right = width - 14, top = 12, bottom = height - 40;
+  const y = value => bottom - (value / scale - min / scale) / span * (bottom - top);
+  const x = index => values.length === 1 ? (left + right) / 2 : left + index / (values.length - 1) * (right - left);
+  function stroke(x1, y1, x2, y2, color, dash = []) {
+    ctx.beginPath(); ctx.setLineDash(dash); ctx.strokeStyle = color;
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  ctx.font = '12px system-ui';
+  ctx.fillStyle = '#455d70';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const row = bottom - i / 4 * (bottom - top);
+    stroke(left, row, right, row, '#e2ebf1');
+    ctx.fillText(format(min * (1 - i / 4) + max * i / 4), left - 7, row + 4, left - 7);
+  }
+  for (const line of lines) stroke(left, y(line.value), right, y(line.value), line.color, line.dash);
+  ctx.beginPath(); ctx.setLineDash([]); ctx.strokeStyle = '#096a62'; ctx.lineWidth = 1.6;
+  values.forEach((value, index) => index === 0 ? ctx.moveTo(x(index), y(value)) : ctx.lineTo(x(index), y(value)));
+  ctx.stroke();
+  values.forEach((value, index) => {
+    const signal = value < lower || value > upper;
+    if (!signal && values.length > 120) return;
+    ctx.beginPath(); ctx.fillStyle = signal ? '#b34331' : '#096a62';
+    ctx.arc(x(index), y(value), signal ? 4 : 2.7, 0, 2 * Math.PI); ctx.fill();
+  });
+  ctx.fillStyle = '#455d70'; ctx.textAlign = 'center';
+  const ticks = Math.min(7, values.length);
+  for (let i = 0; i < ticks; i++) {
+    const index = ticks === 1 ? 0 : Math.round(i * (values.length - 1) / (ticks - 1));
+    ctx.fillText(index + start, x(index), bottom + 16);
+  }
+  ctx.fillText('Reading number', (left + right) / 2, height - 4);
+  canvas.setAttribute('aria-label', canvas.id === 'iChart' ? byId('iStats').textContent : byId('mrStats').textContent);
+}
+const control = value => ({ value, color:'#b34331', dash:[6,4] });
+const center = value => ({ value, color:'#657e8f' });
+const spec = value => ({ value, color:'#6955aa', dash:[2,4] });
+function renderCharts() {
+  if (!analysis || byId('individual').hidden) return;
+  const {values, lsl, usl, nom, ranges, mean, lower, upper, rangeMean, rangeUpper} = analysis;
+  chart(byId('iChart'), values, [control(lower), control(upper), center(mean), spec(lsl), spec(usl),
+    {value:nom,color:'#2466a4',dash:[8,4]}], 1, lower, upper);
+  chart(byId('mrChart'), ranges, [control(0), control(rangeUpper), center(rangeMean)], 2, 0, rangeUpper);
+}
+function resetResults() {
+  analysis = undefined;
+  for (const id of ['cp','cpk','mean','count']) byId(id).textContent = '—';
+  byId('individual').hidden = byId('moving').hidden = true;
+  byId('empty').hidden = false;
+}
+byId('form').addEventListener('input', () => {
+  byId('error').textContent = '';
+  if (analysis) resetResults();
+});
+byId('form').addEventListener('submit', event => {
+  event.preventDefault();
+  resetResults();
+  const [lsl, nom, usl] = ['lsl','nom','usl'].map(id => byId(id).valueAsNumber);
+  const tokens = byId('readings').value.trim().split(/[\s,]+/).filter(Boolean);
+  const values = tokens.map(Number);
+  const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  let error = '';
+  if (!(lsl < usl && lsl <= nom && nom <= usl)) error = 'Enter Min < Max and a nominal value within those limits.';
+  else if (values.length < 2 || tokens.some((token, index) => !numeric.test(token) || !Number.isFinite(values[index]))) error = 'Enter at least two valid numeric readings.';
+  if (error) { byId('error').textContent = error; return; }
+  const result = calculate(values, lsl, usl);
+  if (![result.mean,result.sigma,result.lower,result.upper,result.rangeUpper].every(Number.isFinite)) {
+    byId('error').textContent = 'The readings span too wide a numeric range. Rescale the readings and limits to the same units.';
+    return;
+  }
+  analysis = {...result, values, lsl, usl, nom};
+  for (const id of ['cp','cpk','mean']) byId(id).textContent = format(result[id]);
+  byId('count').textContent = values.length;
+  byId('error').textContent = result.sigma === 0 ? 'Estimated variation is zero. Cp and Cpk are undefined.' : '';
+  const controlCount = values.filter(value => value < result.lower || value > result.upper).length;
+  const specCount = values.filter(value => value < lsl || value > usl).length;
+  const rangeCount = result.ranges.filter(value => value > result.rangeUpper).length;
+  byId('iStats').textContent = 'LCL ' + format(result.lower) + ' · Mean ' + format(result.mean) + ' · UCL ' +
+    format(result.upper) + ' · ' + controlCount + ' beyond control limits · ' + specCount + ' outside specifications';
+  byId('mrStats').textContent = 'LCL 0 · Average range ' + format(result.rangeMean) + ' · UCL ' +
+    format(result.rangeUpper) + ' · ' + rangeCount + ' beyond control limits';
+  byId('empty').hidden = true;
+  byId('individual').hidden = byId('moving').hidden = false;
+  renderCharts();
+});
+byId('example').addEventListener('click', () => {
+  byId('lsl').value = 9.8; byId('nom').value = 10; byId('usl').value = 10.2;
+  byId('readings').value = [9.99,10.01,10.03,9.98,10.02,10.04,10.01,10.05,10.02,9.97,10.01,10.02,9.99,10,10.04,10.02,9.98,10.03,10.01,10.04,10.16,10.02,10.03,9.99,10.02].join('\n');
+  byId('form').requestSubmit();
+});
+new ResizeObserver(renderCharts).observe(byId('empty').parentElement);
+</script>
+</html>
