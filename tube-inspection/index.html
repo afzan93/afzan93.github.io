@@ -8,6 +8,14 @@
 *{box-sizing:border-box}body{margin:0}header{background:var(--navy);color:white;padding:36px max(5vw,20px)}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.05em}header p{color:#c5dbe3;margin:0}
 main{max-width:1440px;margin:auto;padding:24px clamp(12px,4vw,48px)}section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,26px);margin-bottom:18px}h2{letter-spacing:-.025em}h3{font-size:1.05rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}.row h2{margin:0;margin-right:auto}label{display:block;font-size:.9rem;font-weight:650}input,select,button{font:inherit;border-radius:7px;border:1px solid #a7bbc4;padding:7px 9px;color:inherit;background:white}input,select{width:100%;margin-top:4px}button{cursor:pointer;font-weight:650}button.primary{background:var(--teal);border-color:var(--teal);color:white}button:hover{box-shadow:0 0 0 2px #b4dcd5}button[aria-pressed=true]{background:var(--navy);color:white}button small{font-weight:400}input:focus,select:focus,button:focus-visible{outline:2px solid #007f77;outline-offset:2px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;border-bottom:1px solid #dbe5e9;text-align:left}th{background:#eef5f7;font-size:.875rem}td input{min-width:77px;margin:0}td:first-child{white-space:nowrap}td.fail,input.fail{background:#ffe5e4;color:#8c1724}td.pass{color:#006354}td.pending{color:#657780}.muted{color:#4c6470}.station{font-size:.9rem}.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}.figure{border:1px solid var(--line);padding:10px;border-radius:9px;break-inside:avoid}.figure h3{margin:0 0 4px}canvas{display:block;width:100%;height:auto}.legend{display:flex;gap:6px 18px;flex-wrap:wrap;margin-bottom:10px}.legend span{border-left:4px solid;padding-left:6px}.tabs{margin:12px 0}.tabs button{max-width:250px;overflow-wrap:anywhere}.toolbar{position:sticky;bottom:0;padding:12px;box-shadow:0 -2px 12px #19364315}.print-only{display:none}.tolerances{margin-top:16px}.tolerances td input{max-width:120px}.metric{max-width:315px}.nowrap{white-space:nowrap}
 @media print{@page{size:A4 landscape;margin:10mm}body{background:#fff;font-size:10pt}header{background:#fff;color:#172d39;padding:0}header h1{font-size:23pt}header p{display:none}main{padding:0;max-width:none}section{padding:6px;border:0;margin:0 0 10px}.screen-only,#analysis,.toolbar{display:none!important}.print-only{display:block}body.with-graphs #printCharts{display:block!important}.scroll{overflow:visible}th,td{font-size:8pt;padding:3px;white-space:normal}thead{display:table-header-group}tr{break-inside:avoid}.figure{padding:4px}.charts{grid-template-columns:repeat(2,1fr)}.print-plot{break-before:page}*{print-color-adjust:exact}}
+.tube-reference{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f4f8fa}
+.tube-reference .row{margin-bottom:6px}.tube-reference .row h3{margin:0 auto 0 0}
+.reference-layout,.graph-pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:12px}
+.model-pane{background:#f4f8fa;border:1px solid #dbe5e9;border-radius:8px;padding:7px}.model-pane p,.tube-reference p{margin:4px 0}
+.charts{grid-template-columns:repeat(auto-fit,minmax(min(100%,650px),1fr))}
+.point-row-active td,.point-row-active th{box-shadow:inset 0 -2px #007a6e}
+@media(max-width:640px){.reference-layout,.graph-pair{grid-template-columns:1fr}}
+@media print{.charts{grid-template-columns:1fr}.graph-pair{grid-template-columns:1fr 1fr}.graph-pair canvas{max-height:105px;object-fit:contain}.model-pane{padding:2px}.graph-pair .station{font-size:8pt}}
 </style>
 <header><h1>Tube Inspection</h1><p>Measurement, tolerance and geometry analysis for long welded tubes</p></header>
 <main>
@@ -24,6 +32,14 @@ main{max-width:1440px;margin:auto;padding:24px clamp(12px,4vw,48px)}section{back
 <section class="screen-only">
   <div class="row"><h2>Tube samples</h2><button id="add" class="primary">Add tube</button></div>
   <div id="tabs" class="row tabs"></div>
+  <div class="tube-reference" id="reference">
+    <div class="row"><h3>3D measurement reference</h3><button id="rotateReference">Rotate view</button></div>
+    <div class="reference-layout">
+      <div><canvas id="referenceTube" width="720" height="300" role="img" aria-label="Tube with arrows marking the stations from the reference end"></canvas><div class="row" id="pointButtons" aria-label="Measurement stations"></div></div>
+      <div><canvas id="referenceEnd" width="720" height="300" role="img" aria-label="End views marking width readings and angles A through D"></canvas><p class="muted station">Look from the reference end. Start with A at the corner nearest the weld seam, then mark B, C and D clockwise. Use the same orientation for each tube.</p></div>
+    </div>
+    <p id="referenceCaption" class="muted station"></p>
+  </div>
   <div id="sample"></div>
 </section>
 <section>
@@ -67,6 +83,8 @@ try {const stored = localStorage.getItem(storageKey); if (stored) data = JSON.pa
 let selected = 0;
 let view = 'all';
 let savedInspection = null;
+let activePoint = 0;
+let referenceTurn = 0;
 const numeric = value => value !== '' && value != null && Number.isFinite(Number(value));
 const nameOf = (tube,index) => tube.name.trim() || 'Tube '+(index+1);
 const supplierOf = tube => tube.supplier.trim() || data.details.supplier?.trim() || '';
@@ -200,6 +218,150 @@ const plots=[
   ['Horizontal shape (mm)','h'],['Vertical shape (mm)','v'],['Twist (°)','r'],
   ...readings.filter(([, ,spec])=>spec).map(([key,label,spec])=>[label+(spec.startsWith('w')?' (mm)':''),key,spec])
 ];
+const corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
+const stroke = (ctx,points,tint,width=2,closed=false) => {
+  ctx.beginPath();ctx.moveTo(...points[0]);
+  points.slice(1).forEach(point=>ctx.lineTo(...point));
+  if(closed)ctx.closePath();
+  ctx.strokeStyle=tint;ctx.lineWidth=width;ctx.stroke();
+};
+function arrow(ctx,from,to,tint,both=false){
+  const angle=Math.atan2(to[1]-from[1],to[0]-from[0]);
+  function head(tip,heading){
+    const wing=offset=>[tip[0]-9*Math.cos(heading+offset),tip[1]-9*Math.sin(heading+offset)];
+    stroke(ctx,[wing(.5),tip,wing(-.5)],tint,2.5);
+  }
+  stroke(ctx,[from,to],tint,2.5);head(to,angle);
+  if(both)head(from,angle+Math.PI);
+}
+function tubeModel(canvas,indexes,key='reference',turn=0){
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,720,300);
+  const reference=key==='reference';
+  const width=+data.details.w1>0?+data.details.w1:53, height=+data.details.w2>0?+data.details.w2:83;
+  const thickness=32/Math.max(width,height);
+  const spin=.58+turn*Math.PI/4;
+  const series=indexes.map(i=>{
+    const tube=data.tubes[i], rows=tube.stations.slice(0,tube.count);
+    const length=Math.max(+tube.length||0,+data.details.length||0,...rows.map(row=>+row.x||0));
+    const positioned=rows.every((row,j)=>numeric(row.x)&&+row.x>=0&&(!j||+row.x>+rows[j-1].x));
+    const sources=reference?[]:['h','v','r'].includes(key)?[key]:['h','v','r'];
+    const channel=sources.filter(field=>positioned&&rows.every(row=>numeric(row[field])));
+    return {i,tube,rows,length,positioned,channel};
+  });
+  const maxLength=Math.max(1,...series.map(s=>s.length));
+  const offsets=series.flatMap(({rows,channel})=>rows.flatMap(row=>['h','v'].filter(k=>channel.includes(k)).map(k=>Math.abs(+row[k]))));
+  const rotations=series.flatMap(({rows,channel})=>channel.includes('r')?rows.map(row=>Math.abs(+row.r)):[]);
+  const peakOffset=offsets.reduce((max,v)=>Math.max(max,v),0);
+  const peakRotation=rotations.reduce((max,v)=>Math.max(max,v),0);
+  const offsetScale=Math.min(12,36/(peakOffset||1));
+  const rotationScale=Math.min(9,40/(peakRotation||1));
+  const modeled=series.filter(s=>s.channel.length).length;
+  series.forEach(({i,rows,length,positioned,channel})=>{
+    const tint=reference?'#006c60':color(i);
+    const normalizedLength=length?length/maxLength:1;
+    const makeSection=(t,row)=>{
+      const h=channel.includes('h')?row.h*offsetScale:0;
+      const v=channel.includes('v')?row.v*offsetScale:0;
+      const angle=spin+(channel.includes('r')?row.r*rotationScale*Math.PI/180:0);
+      const aspect=(field,nominal)=>positioned&&key.startsWith(field)&&numeric(row[key])&&+row[key]>0?Math.max(.2,Math.min(2,+row[key]/nominal)):1;
+      const center=[99+t*516+h*.65,193-t*91-v+h*.28];
+      const points=corners.map(([dx,dy])=>{
+        const x=dx*width*thickness*aspect('w1',width),y=dy*height*thickness*aspect('w2',height);
+        return [center[0]+(x*Math.cos(angle)-y*Math.sin(angle))*.9,center[1]-(x*Math.sin(angle)+y*Math.cos(angle))*.72];
+      });
+      return {center,points};
+    };
+    const positions=rows.map((row,j)=>positioned?row.x/maxLength:j*normalizedLength/(rows.length-1));
+    const sections=rows.map((row,j)=>makeSection(positions[j],row));
+    const shell=sections.slice();
+    if(positions[0]>0)shell.unshift(makeSection(0,rows[0]));
+    if(positions.at(-1)<normalizedLength)shell.push(makeSection(normalizedLength,rows.at(-1)));
+    if(!reference&&modeled&&channel.length===0&& !key.startsWith('w')){
+      ctx.setLineDash([6,6]);ctx.globalAlpha=.4;
+    }
+    corners.forEach((_,corner)=>{
+      const edge=shell.map(section=>section.points[corner]);
+      const next=shell.map(section=>section.points[(corner+1)%4]);
+      if(indexes.length===1){
+        const face=edge.concat(next.slice().reverse());
+        ctx.beginPath();ctx.moveTo(...face[0]);face.slice(1).forEach(point=>ctx.lineTo(...point));
+        ctx.closePath();ctx.fillStyle=['#a8d7d7','#d6ecee','#b4ced8','#79adae'][corner];ctx.globalAlpha=.72;ctx.fill();ctx.globalAlpha=1;
+      }
+    });
+    corners.forEach((_,corner)=>stroke(ctx,shell.map(section=>section.points[corner]),tint,indexes.length===1?2.7:1.5));
+    [shell[0],shell.at(-1)].forEach(section=>stroke(ctx,section.points,tint,2,true));
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+    if(reference){
+      sections.forEach(({center,points},j)=>{
+        const active=j===activePoint;
+        const tip=points.reduce((top,p)=>p[1]<top[1]?p:top);
+        const label=[center[0],Math.max(23,tip[1]-40-(j%2)*20)];
+        stroke(ctx,points,active?'#b04b00':'#24626f',active?4:1.5,true);
+        arrow(ctx,[label[0],label[1]+7],tip,active?'#b04b00':'#24626f');
+        ctx.textAlign='center';ctx.font=active?'bold 23px system-ui':'20px system-ui';ctx.fillStyle=active?'#913b00':'#193643';
+        ctx.fillText('P'+(j+1),...label);
+      });
+      ctx.textAlign='left';ctx.font='19px system-ui';ctx.fillStyle='#334e5e';ctx.fillText('Reference end',24,286);
+      arrow(ctx,[121,260],shell[0].points.reduce((bottom,p)=>p[1]>bottom[1]?p:bottom),'#334e5e');
+    }else{
+      const corner='abcd'.indexOf(key);
+      sections.forEach(({center,points},j)=>{
+        if(!positioned||!numeric(rows[j][key]))return;
+        const mark=corner>=0?points[corner]:center;
+        ctx.fillStyle=tint;ctx.beginPath();ctx.arc(...mark,4.7,0,Math.PI*2);ctx.fill();
+      });
+    }
+  });
+  return {modeled,offsetScale,rotationScale,offsets:offsets.length,rotations:rotations.length};
+}
+function endReference(){
+  const ctx=byId('referenceEnd').getContext('2d');
+  ctx.clearRect(0,0,720,300);ctx.textAlign='center';
+  const tint='#006c60';
+  ['Width 1','Width 2','Corner angles'].forEach((label,i)=>{
+    const x=27+237*i,width=i===1?181:155,y=77;
+    ctx.fillStyle='#193643';ctx.font='bold 20px system-ui';ctx.fillText(label,x+width/2,43);
+    stroke(ctx,[[x,y],[x+width,y],[x+width,y+156],[x,y+156]],'#31586a',3,true);
+    if(i<2){
+      ['Top','Middle','Bottom'].forEach((level,j)=>{
+        const row=y+24+j*52;
+        arrow(ctx,[x+5,row],[x+width-5,row],tint,true);
+        ctx.fillStyle='#193643';ctx.font='17px system-ui';ctx.fillText(level,x+width/2,row-5);
+      });
+    }else{
+      const positions=[[x,y],[x+width,y],[x+width,y+156],[x,y+156]];
+      positions.forEach(([px,py],j)=>{
+        const dx=j===0||j===3?17:-17,dy=j<2?22:-12;
+        ctx.fillStyle='#193643';ctx.font='bold 22px system-ui';ctx.fillText('ABCD'[j],px+dx,py+dy);
+      });
+      arrow(ctx,[x+57,y+76],[x+7,y+38],'#aa4b00');
+      ctx.fillStyle='#913b00';ctx.font='16px system-ui';ctx.fillText('Weld seam',x+92,y+87);
+    }
+  });
+  ctx.fillStyle='#334e5e';ctx.font='17px system-ui';ctx.fillText('W1 and W2 are shown in their respective measurement orientations.',360,278);
+}
+function refreshReference(){
+  const tube=data.tubes[selected];
+  activePoint=Math.min(activePoint,tube.count-1);
+  byId('pointButtons').innerHTML=Array.from({length:tube.count},(_,j)=>'<button data-reference-point="'+j+'" aria-pressed="'+(j===activePoint)+'">P'+(j+1)+'</button>').join('');
+  tubeModel(byId('referenceTube'),[selected],'reference',referenceTurn);
+  endReference();
+  const distance=tube.stations[activePoint].x;
+  byId('referenceCaption').textContent='P'+(activePoint+1)+(numeric(distance)?' · '+distance+' mm from the reference end':' · enter the distance from the reference end')+'. Arrows use measured spacing once all station distances are entered in order.';
+  byId('sample').querySelectorAll('tbody tr').forEach((row,j)=>row.classList.toggle('point-row-active',j===activePoint));
+}
+byId('pointButtons').addEventListener('click',event=>{
+  const button=event.target.closest('[data-reference-point]');
+  if(!button)return;
+  activePoint=+button.dataset.referencePoint;refreshReference();
+  byId('sample').querySelector('[data-point="'+activePoint+'"][data-reading="x"]').focus();
+});
+byId('sample').addEventListener('focusin',event=>{
+  if(event.target.dataset.point===undefined)return;
+  activePoint=+event.target.dataset.point;refreshReference();
+});
+byId('rotateReference').onclick=()=>{referenceTurn=(referenceTurn+1)%8;refreshReference();};
 function lineChart(parent,title,key,spec,indexes){
   const series=indexes.map(i=>({i,points:data.tubes[i].stations.slice(0,data.tubes[i].count)
     .filter(row=>numeric(row.x)&&+row.x>=0).sort((a,b)=>+a.x-+b.x)
@@ -207,8 +369,17 @@ function lineChart(parent,title,key,spec,indexes){
   const points=series.flatMap(s=>s.points.filter(([,y])=>y!==null));
   const box=document.createElement('div'); box.className='figure'; parent.append(box);
   const heading=document.createElement('h3');heading.textContent=title;box.append(heading);
-  if(!points.length){box.insertAdjacentHTML('beforeend','<p class="muted station">Enter station distances and readings to draw this profile.</p>');return;}
-  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=300;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title+' by station distance');box.append(canvas);
+  const pair=document.createElement('div');pair.className='graph-pair';box.append(pair);
+  const graph=document.createElement('div');pair.append(graph);
+  const model=document.createElement('div');model.className='model-pane';pair.append(model);
+  const preview=document.createElement('canvas');preview.width=720;preview.height=300;preview.setAttribute('role','img');preview.setAttribute('aria-label','3D tube view for '+title);model.append(preview);
+  const info=tubeModel(preview,indexes,key);
+  const note=document.createElement('p');note.className='muted station';model.append(note);
+  const subject='abcd'.includes(key)&&key.length===1?'Dots mark corner '+key.toUpperCase()+'. ':key.startsWith('w')?'Section size follows this width reading. ':'';
+  const scale=[info.offsets?'offsets ×'+format(info.offsetScale):'',info.rotations?'rotation ×'+format(info.rotationScale):''].filter(Boolean).join(', ');
+  note.textContent='3D · '+subject+(scale?'Display scale '+scale+(info.modeled<indexes.length?'; tubes without matching shape data use a straight reference.':'.'):'Straight reference for offsets and twist.');
+  if(!points.length){graph.insertAdjacentHTML('beforeend','<p class="muted station">Enter station distances and readings to draw this profile.</p>');return;}
+  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=300;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title+' by station distance');graph.append(canvas);
   const ctx=canvas.getContext('2d'), limit=spec?limits(spec):null;
   const maxX=Math.max(1,...points.map(([x])=>x),...indexes.map(i=>+data.tubes[i].length||+data.details.length||0));
   const values=points.map(([,y])=>y).concat(limit||[0]);
@@ -280,6 +451,7 @@ function refresh(){
   });
   byId('sample').querySelector('[data-tube="length"]').classList.toggle('fail',status(tube.length,'length')==='fail');
   compile();capability();
+  refreshReference();
   byId('shape').replaceChildren();
   draw(byId('shape'),view==='all'?data.tubes.map((_,i)=>i):[+view]);
 }
