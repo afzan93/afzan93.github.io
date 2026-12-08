@@ -62,6 +62,7 @@ const types=['OK','Dented / Bend','Deform','Rust','Scratches'];
 const ink=['','#a40021','#6742aa','#914500','#075890'];
 const faces=['A','B','C','D'], sides=['Top','Right','Bottom','Left'];
 const form=$('setup'), storageKey='bundle-inspection-v1';
+const bundleField=name=>form.elements.namedItem(name);
 const today=()=>{
   const date=new Date(), pad=value=>String(value).padStart(2,'0');
   return date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate());
@@ -97,9 +98,9 @@ function save(message='Saved in this browser'){
 }
 function syncForm(){
   const b=selected();
-  for(const key of ['cols','rows','w1','w2','length','supplier','date'])form.elements[key].value=b[key]||'';
+  for(const key of ['cols','rows','w1','w2','length','supplier','date'])bundleField(key).value=b[key]||'';
   const lock=recorded(b)>0;
-  form.elements.cols.disabled=lock;form.elements.rows.disabled=lock;
+  bundleField('cols').disabled=lock;bundleField('rows').disabled=lock;
   $('remove').disabled=false;
   save(lock?'Bundle layout is fixed after the first check.':'Saved in this browser');
 }
@@ -109,7 +110,7 @@ function openBundle(id){
 }
 form.addEventListener('submit',event=>{
   event.preventDefault();
-  const b=selected(), input=key=>form.elements[key].value;
+  const b=selected(), input=key=>bundleField(key).value;
   if(+input('cols')*+input('rows')>2500||!input('supplier').trim()){
     $('status').textContent='Enter a supplier and a layout of up to 2,500 tubes.';return;
   }
@@ -117,7 +118,7 @@ form.addEventListener('submit',event=>{
   chosen=Math.min(chosen,total(b)-1);
   mapId=b.id;syncForm();render();
 });
-$('add').onclick=()=>{const b=blank(state.next++);state.bundles.push(b);openBundle(b.id);form.elements.cols.focus();};
+$('add').onclick=()=>{const b=blank(state.next++);state.bundles.push(b);openBundle(b.id);bundleField('cols').focus();};
 $('remove').onclick=()=>{
   if(!confirm('Remove this bundle and its recorded checks?'))return;
   state.bundles=state.bundles.filter(b=>b.id!==state.active);
@@ -144,7 +145,7 @@ function changeCheck(key,action,type,field){
     if(!Object.keys(counts).length)delete entries[key];
   }
   if(!Object.keys(entries).length)delete b.checks[chosen];
-  form.elements.cols.disabled=recorded(b)>0;form.elements.rows.disabled=form.elements.cols.disabled;
+  bundleField('cols').disabled=recorded(b)>0;bundleField('rows').disabled=bundleField('cols').disabled;
   const cell=field?.closest('td');
   if(cell){
     cell.innerHTML=checkControls(+key,entries[key]);
@@ -333,6 +334,7 @@ $('demo').onclick=()=>{
     example(2,2,3,45,65,1550,'Example Metals B',[[2,1,5,4],[4,1,5,4],[6,1,5,4],[4,2,5,3]])
   ]};
   openBundle(1);
+  $('inspection').scrollIntoView({block:'start'});
 };
 $('exit').onclick=()=>{
   ({state,chosen,mapId}=demoBackup);demoBackup=null;syncForm();render();
