@@ -43,7 +43,7 @@ th,td,.model-pane{border-color:#e1dfe2}
   </div>
 </section>
 <section class="screen-only">
-  <div class="row"><h2>Tube samples</h2><button id="add" class="primary">Add tube</button></div>
+  <div class="row"><h2>Tube samples</h2><button id="add" class="primary">Add tube</button><button id="remove" type="button" disabled>Remove selected tube</button></div>
   <div id="tabs" class="row tabs"></div>
   <div class="tube-reference" id="reference">
     <div class="row"><h3>3D measurement reference</h3><button id="rotateReference">Rotate view</button></div>
@@ -174,7 +174,7 @@ function sampleEditor(){
     +'<p class="muted station" style="margin-top:12px">Use the same end, reference line and corner order for every tube. Start at A near the weld seam, then record B, C and D in order. W1 and W2 are in mm. Enter signed offsets and rotation relative to the first station.</p>'
     +'<div class="scroll"><table><thead><tr><th>Point</th>'+readings.map(([,label])=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'
     +tube.stations.slice(0,tube.count).map((row,i)=>'<tr><th scope="row">P'+(i+1)+'</th>'+readings.map(([key,label,spec])=>'<td>'+input(row[key],'data-point="'+i+'" data-reading="'+key+'" aria-label="P'+(i+1)+' '+label+'"'+(spec||key==='x'?' min="0"':''))+'</td>').join('')+'</tr>').join('')
-    +'</tbody></table></div><div class="row" style="margin:12px 0 0">'+(data.tubes.length>1?'<button id="remove">Remove selected tube</button>':'')+'</div>';
+    +'</tbody></table></div>';
   byId('count').value=tube.count;
 }
 const cell = (value,key) => '<td class="'+(key?status(value,key):'')+'">'+esc(numeric(value)?value:'–')+'</td>';
@@ -455,6 +455,8 @@ function draw(parent,indexes){
 }
 function refresh(){
   const tube=data.tubes[selected];
+  byId('remove').disabled=data.tubes.length===1;
+  byId('remove').title=data.tubes.length===1?'Keep at least one tube in the inspection':'Remove '+nameOf(tube,selected);
   byId('tabs').innerHTML=data.tubes.map((t,i)=>'<button data-select="'+i+'" aria-pressed="'+(i===selected)+'">'+esc(nameOf(t,i))+'</button>').join('');
   byId('view').innerHTML='<option value="all">All tubes overlaid</option>'+data.tubes.map((t,i)=>'<option value="'+i+'">'+esc(nameOf(t,i))+'</option>').join('');
   byId('view').value=view;
@@ -488,10 +490,10 @@ byId('tabs').addEventListener('click',event=>{
   selected=+button.dataset.select;sampleEditor();refresh();
 });
 byId('add').onclick=()=>{data.tubes.push(makeTube(data.next++));selected=data.tubes.length-1;sampleEditor();save();refresh();};
-byId('sample').addEventListener('click',event=>{
-  if(event.target.id!=='remove'||!confirm('Remove this tube and its measurements?'))return;
+byId('remove').onclick=()=>{
+  if(data.tubes.length===1||!confirm('Remove '+nameOf(data.tubes[selected],selected)+' and its measurements?'))return;
   data.tubes.splice(selected,1);selected=Math.min(selected,data.tubes.length-1);view='all';sampleEditor();save();refresh();
-});
+};
 function report(graphs){
   const box=byId('printCharts');box.replaceChildren();
   const summary=byId('printGeometry');summary.replaceChildren();
