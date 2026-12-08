@@ -55,20 +55,28 @@
 </section>
 <section id="summary" hidden>
   <div class="row"><h2 id="summaryTitle" tabindex="-1">Inspection summary</h2><button id="printGraphs" class="primary screen-only">Print report with graphs</button><button id="printText" class="screen-only">Print report without graphs</button></div>
-  <div class="row screen-only"><label>Summary scope<select id="scope"><option value="all">All inspected bundles</option><option value="current">Selected bundle</option><option value="tube">Selected long bar</option></select></label><label>3D map bundle<select id="mapBundle"></select></label><label>Map layers<select id="layers"><option value="all">Exposed and shielded</option><option value="outer">Exposed only</option><option value="inner">Shielded only</option></select></label><button id="rotateMap">Rotate map</button></div>
+  <div class="row screen-only"><label>Summary scope<select id="scope"><option value="all">All inspected bundles</option><option value="current">Selected bundle</option><option value="tube">Selected long bar</option></select></label></div>
   <p id="summaryContext" class="muted"></p>
   <div class="row screen-only"><button id="backToChecks">Back to checks</button></div>
   <div id="reportBundles" class="print-only"></div>
   <div class="metrics" id="metrics"></div>
   <div class="conclusion"><h3>Conclusion</h3><p id="conclusion"></p></div>
   <div class="graphs"><h3>Defect graphs</h3><div class="summary-grid graph-grid" id="graphs"></div></div>
+  <div class="summary-grid" id="comparisons"></div>
   <div class="panel screen-only">
     <h3 id="mapTitle">3D defect map</h3>
+    <div class="row">
+      <label>3D map bundle<select id="mapBundle"></select></label>
+      <label>Long bar to review<select id="mapTube"></select></label>
+      <label>Map layers<select id="layers"><option value="all">Exposed and shielded</option><option value="outer">Exposed only</option><option value="inner">Shielded only</option></select></label>
+      <button id="previousBar">Previous bar</button><button id="nextBar">Next bar</button><button id="rotateMap">Rotate map</button>
+    </div>
     <p id="exposure" class="muted"></p>
     <canvas id="map" width="880" height="440" role="img" aria-label="3D bundle map with exposed and shielded defect markers"></canvas>
     <div class="legend"><span>● Exposed face</span><span>◇ Shielded face</span><span style="color:#a40021">Dented / Bend</span><span style="color:#6742aa">Deform</span><span style="color:#914500">Rust</span><span style="color:#075890">Scratches</span></div>
     <p class="muted tight">Select a marker to identify its tube and checkpoint. Front grid shows the reference end. Point 1 is nearest that end. The map places points at evenly spaced positions for display. Outer-face clusters show where to investigate possible outside contact.</p>
     <p id="marker" class="muted" role="status"></p>
+    <div id="mapReadings"></div>
   </div>
   <div class="summary-grid" id="rankings"></div>
   <div id="printMaps" class="print-only"></div>
@@ -102,7 +110,7 @@ try{
     }
   }
 }catch{}
-let chosen=0,mapId=state.active,guideTurn=0,mapTurn=0,demoBackup=null,mapPoints=[],guideFace=0,guidePoint=0;
+let chosen=0,mapId=state.active,mapTube='all',guideTurn=0,mapTurn=0,demoBackup=null,mapPoints=[],guideFace=0,guidePoint=0;
 const getBundle=id=>state.bundles.find(b=>b.id===id);
 const selected=()=>getBundle(state.active);
 const total=b=>b.cols*b.rows;
@@ -127,7 +135,7 @@ function syncForm(){
   save(lock?'Bundle layout is fixed after the first check.':'Saved in this browser');
 }
 function openBundle(id){
-  state.active=id;chosen=0;mapId=id;guideFace=0;guidePoint=0;
+  state.active=id;chosen=0;mapId=id;mapTube='all';guideFace=0;guidePoint=0;
   syncForm();render();
 }
 form.addEventListener('submit',event=>{
@@ -272,6 +280,25 @@ function bars(title,rows){
   const max=Math.max(1,...rows.map(([,n])=>n));
   return '<div class="panel"><h3>'+html(title)+'</h3>'+(rows.length?'<ul class="bar-list">'+rows.map(([label,n])=>'<li><div class="bar-label"><span>'+html(label)+'</span><strong>'+n+'</strong></div><div class="bar-track" aria-hidden="true"><span style="width:'+n/max*100+'%"></span></div></li>').join('')+'</ul>':'<p class="muted">No defects recorded.</p>')+'</div>';
 }
+function comparisonRows(bundles,tubeCount,affected){
+  const surfaces=[{label:'Exposed',checked:0,points:0,defects:0},{label:'Shielded (unexposed)',checked:0,points:0,defects:0}];
+  let clear=0;
+  for(const b of bundles){
+    for(const [tube,checks] of Object.entries(b.checks)){
+      if(tubeScope()&&+tube!==chosen)continue;
+      const entries=Object.entries(checks);
+      let bad=false;
+      for(const [spot,counts] of entries){
+        const row=surfaces[faceIsOutside(b,+tube,Math.floor(+spot/6))?0:1];
+        row.checked++;
+        const count=Object.values(counts).reduce((sum,n)=>sum+n,0);
+        if(count){bad=true;row.points++;row.defects+=count;}
+      }
+      if(!bad&&entries.length===24)clear++;
+    }
+  }
+  return {surfaces,tubes:[['With defects',affected],['Fully checked and clear',clear],['Pending, none found yet',tubeCount-affected-clear]]};
+}
 function drawPie(byType){
   const canvas=$('defectPie');
   if(!canvas||!byType.length)return;
@@ -303,7 +330,7 @@ function renderSummary(){
   if(!available.length)return;
   const scoped=scopedBundles();
   const mapOptions=$('scope').value==='all'?available:scoped;
-  if(!mapOptions.some(b=>b.id===mapId))mapId=mapOptions[0]?.id;
+  if(!mapOptions.some(b=>b.id===mapId)){mapId=mapOptions[0]?.id;mapTube='all';}
   $('mapBundle').innerHTML=mapOptions.map(b=>'<option value="'+b.id+'">'+bundleLabel(b)+' · '+html(size(b))+'</option>').join('');
   $('mapBundle').value=mapId;
   $('mapBundle').disabled=mapOptions.length<2;
@@ -323,8 +350,11 @@ function renderSummary(){
   const sizeRows=[...sizes].sort((a,b)=>b[1].bad-a[1].bad).map(([label,g])=>[label,g.bad,g.points,g.checked,pct(g.points,g.checked)]);
   const byType=countBy(issues,d=>types[d.type]);
   const byArea=countBy(issues,d=>'Surface '+faces[d.face]+' · Point '+d.point);
+  const comparison=comparisonRows(scoped,tubes,affected);
   $('conclusion').textContent=conclusionText({checked,totalChecks,tubes,finished,issues,byType,byArea,sizeRows});
-  $('graphs').innerHTML=piePanel(byType,quantity(issues))+bars('Defects by type',byType)+bars('Defects by area',byArea)+(tubeScope()?'':bars('Defects by tube size',sizeRows));
+  const surfaceRows=comparison.surfaces.map(row=>[row.label,row.defects,row.points,row.checked,pct(row.points,row.checked)]);
+  $('graphs').innerHTML=bars('Exposed vs shielded · defect count',surfaceRows)+bars('Long bars by inspection status',comparison.tubes)+piePanel(byType,quantity(issues))+bars('Defects by type',byType)+bars('Defects by area',byArea)+(tubeScope()?'':bars('Defects by tube size',sizeRows));
+  $('comparisons').innerHTML='<div class="panel"><h3>Surface comparison</h3>'+table(['Exposure','Defects','Affected points','Checked points','Affected rate'],surfaceRows)+'</div><div class="panel"><h3>Long bar comparison</h3>'+table(['Status','Long bars'],comparison.tubes)+'</div>';
   drawPie(byType);
   $('reportBundles').innerHTML=table(['Bundle','Tube selection','Tube size','Supplier','Inspection date','Checks recorded'],scoped.map(b=>[bundleLabel(b),tubeScope()?'Tube '+tubeLabel(chosen):b.cols+' × '+b.rows,size(b),b.supplier,b.date,scopedChecked(b)+' / '+(tubeScope()?24:total(b)*24)]));
   $('printGraphs').disabled=!scoped.length;$('printText').disabled=!scoped.length;
@@ -342,18 +372,18 @@ function polygon(ctx,points,stroke,fill){
   ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));
   ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=stroke;ctx.stroke();
 }
-function drawBundle(canvas,b,turn,issues=null){
+function drawBundle(canvas,b,turn,issues=null,onlyTube=null){
   const ctx=canvas.getContext('2d'), width=canvas.width,height=canvas.height;
   ctx.clearRect(0,0,width,height);
   const shift=[[1,-1],[-1,-1],[-1,1],[1,1]][turn];
-  const bundleW=b.cols*b.w1,bundleH=b.rows*b.w2;
+  const W=onlyTube===null?b.cols:1,H=onlyTube===null?b.rows:1;
+  const bundleW=W*b.w1,bundleH=H*b.w2;
   const stretch=Math.max(.5,Math.min(2.1,b.length/Math.max(bundleW,bundleH)));
   const depthX=shift[0]*(width*.24+stretch*62),depthY=shift[1]*(height*.15+stretch*19);
   const scale=Math.min((width-112-Math.abs(depthX))/bundleW,(height-96-Math.abs(depthY))/bundleH);
   const cellW=b.w1*scale,cellH=b.w2*scale;
-  const ox=(width-cellW*b.cols-depthX)/2,oy=(height-cellH*b.rows-depthY)/2;
+  const ox=(width-cellW*W-depthX)/2,oy=(height-cellH*H-depthY)/2;
   const p=(c,r,z=0)=>[ox+c*cellW+depthX*z,oy+r*cellH+depthY*z];
-  const W=b.cols,H=b.rows;
   ctx.lineWidth=1.1;
   const side=shift[0]>0?W:0, broad=shift[1]>0?H:0;
   polygon(ctx,[p(side,0),p(side,H),p(side,H,1),p(side,0,1)],'#85858d','#d7d7df');
@@ -363,18 +393,27 @@ function drawBundle(canvas,b,turn,issues=null){
   for(let c=1;c<W;c++){ctx.beginPath();ctx.moveTo(...p(c,broad));ctx.lineTo(...p(c,broad,1));ctx.stroke();}
   const numberSizes=Math.max(4,Math.min(19,cellH*.53,cellW*.49));
   ctx.font='bold '+numberSizes+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let n=0;n<total(b);n++){
-    const c=n%W,r=Math.floor(n/W), isSelected=(issues===null||tubeScope())&&n===chosen;
+  for(let n=0;n<W*H;n++){
+    const c=n%W,r=Math.floor(n/W), isSelected=onlyTube!==null||(issues===null&&n===chosen);
     polygon(ctx,[p(c,r),p(c+1,r),p(c+1,r+1),p(c,r+1)],isSelected?'#97001e':'#b4b4bd',isSelected?'#f4c5d1':'#fafafa');
-    ctx.fillStyle=isSelected?'#79001a':'#2d2d33';ctx.fillText(tubeLabel(n),...p(c+.5,r+.5));
+    ctx.fillStyle=isSelected?'#79001a':'#2d2d33';ctx.fillText(tubeLabel(onlyTube??n),...p(c+.5,r+.5));
   }
   ctx.textAlign='left';ctx.fillStyle='#3e3e48';ctx.font='16px system-ui';
   ctx.fillText('Reference end · A top · B right · C bottom · D left',17,height-18);
   if(issues===null)return [];
+  if(onlyTube!==null){
+    ctx.textAlign='center';ctx.font='bold 16px system-ui';
+    for(let point=1;point<=6;point++){
+      const start=p(0,broad,(point-.5)/6),end=p(1,broad,(point-.5)/6);
+      ctx.beginPath();ctx.moveTo(...start);ctx.lineTo(...end);ctx.strokeStyle='#aaaab4';ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle='#3e3e48';ctx.fillText('P'+point,end[0]+(side===1?15:0),end[1]-12);
+    }
+  }
   const positions=[[.5,0],[1,.5],[.5,1],[0,.5]];
   const points=issues.map(d=>{
     const [dc,dr]=positions[d.face];
-    const [x,y]=p(d.tube%W+dc,Math.floor(d.tube/W)+dr,(d.point-.5)/6);
+    const n=onlyTube===null?d.tube:0;
+    const [x,y]=p(n%W+dc,Math.floor(n/W)+dr,(d.point-.5)/6);
     return {...d,x,y};
   }).sort((a,b)=>Number(a.outer)-Number(b.outer));
   for(const d of points){
@@ -389,12 +428,19 @@ function drawGuide(){drawBundle($('guide'),selected(),guideTurn);}
 function drawMap(){
   const b=getBundle(mapId);
   if(!b||!total(b))return;
-  const issues=scopedIssues(b),outer=issues.filter(d=>d.outer), layer=$('layers').value;
+  const onlyTube=tubeScope()?chosen:mapTube==='all'?null:+mapTube;
+  $('mapTube').innerHTML=(tubeScope()?'':'<option value="all">All long bars</option>')+Array.from({length:total(b)},(_,n)=>'<option value="'+n+'">Long bar '+tubeLabel(n)+(Object.values(values(b,n)).some(counts=>Object.keys(counts).length)?' · defects':'')+'</option>').join('');
+  $('mapTube').value=onlyTube===null?'all':String(onlyTube);
+  $('previousBar').disabled=onlyTube===null||onlyTube===0;
+  $('nextBar').disabled=onlyTube===total(b)-1;
+  const issues=defects(b).filter(d=>onlyTube===null||d.tube===onlyTube),outer=issues.filter(d=>d.outer), layer=$('layers').value;
   const ranked=countBy(outer,d=>sides[d.face]+' · '+faces[d.face]);
-  $('mapTitle').textContent='3D defect map · '+bundleLabel(b)+(tubeScope()?' · Tube '+tubeLabel(chosen):'')+' · '+size(b);
+  $('mapTitle').textContent='3D defect map · '+bundleLabel(b)+(onlyTube===null?'':' · Long bar '+tubeLabel(onlyTube))+' · '+size(b);
   $('exposure').textContent=quantity(outer)+' exposed-face defects · '+(quantity(issues)-quantity(outer))+' shielded-face defects.'+(ranked.length?' Most exposed defects: '+ranked.filter(r=>r[1]===ranked[0][1]).map(r=>r[0]).join(', ')+' ('+ranked[0][1]+').':'');
   $('marker').textContent='';
-  mapPoints=drawBundle($('map'),b,mapTurn,issues.filter(d=>layer==='all'||(layer==='outer'?d.outer:!d.outer)));
+  const visible=issues.filter(d=>layer==='all'||(layer==='outer'?d.outer:!d.outer));
+  mapPoints=drawBundle($('map'),b,mapTurn,visible,onlyTube);
+  $('mapReadings').innerHTML=onlyTube===null?'':visible.length?table(['Face','Point','Defect','Quantity','Exposure in bundle'],visible.map(d=>[faces[d.face]+' · '+sides[d.face],d.point,types[d.type],d.quantity,d.outer?'Exposed':'Shielded'])):'<p class="muted">'+(issues.length?'No defects match this layer.':'No defects have been recorded for this long bar.')+'</p>';
 }
 $('map').onclick=event=>{
   const canvas=$('map'), rect=canvas.getBoundingClientRect();
@@ -403,7 +449,15 @@ $('map').onclick=event=>{
   $('marker').textContent=hits.map(d=>'Tube '+tubeLabel(d.tube)+' · '+faces[d.face]+' '+sides[d.face]+' · Point '+d.point+' · '+d.quantity+' × '+types[d.type]+' · '+(d.outer?'Exposed':'Shielded')).join(' | ');
 };
 $('scope').onchange=renderSummary;
-$('mapBundle').onchange=()=>{mapId=+$('mapBundle').value;drawMap();};
+$('mapBundle').onchange=()=>{mapId=+$('mapBundle').value;mapTube='all';drawMap();};
+function selectMapTube(value){
+  if(!tubeScope()){mapTube=value;drawMap();return;}
+  chosen=+value;
+  renderTubeSelection();renderChecks();drawGuide();renderSummary();
+}
+$('mapTube').onchange=()=>selectMapTube($('mapTube').value);
+$('previousBar').onclick=()=>selectMapTube(String(+$('mapTube').value-1));
+$('nextBar').onclick=()=>selectMapTube($('mapTube').value==='all'?'0':String(+$('mapTube').value+1));
 $('layers').onchange=drawMap;
 $('rotateGuide').onclick=()=>{guideTurn=(guideTurn+1)%4;drawGuide();};
 $('rotateMap').onclick=()=>{mapTurn=(mapTurn+1)%4;drawMap();};
@@ -421,7 +475,7 @@ function preparePrint(){
     const note=document.createElement('p');note.className='muted';note.textContent=outer+' exposed-face defects · '+(quantity(issues)-outer)+' shielded-face defects · Filled markers: exposed · Hollow markers: shielded';
     const canvas=document.createElement('canvas');canvas.width=880;canvas.height=440;
     block.append(title,note,canvas);container.append(block);
-    drawBundle(canvas,b,mapTurn,issues);
+    drawBundle(canvas,b,mapTurn,issues,tubeScope()?chosen:null);
   }
 }
 window.addEventListener('beforeprint',preparePrint);
