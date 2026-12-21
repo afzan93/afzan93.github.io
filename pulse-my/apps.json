@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "name": "Drug Directory",
+    "icon": "Pill",
+    "group": 2
+  },
+  {
+    "id": 2,
+    "name": "Dosage Calculator",
+    "icon": "Syringe",
+    "group": 1
+  },
+  {
+    "id": 3,
+    "name": "Symptom Checker",
+    "icon": "Stethoscope",
+    "group": 1
+  },
+  {
+    "id": 4,
+    "name": "KKM Guidelines",
+    "icon": "BookOpenCheck",
+    "group": 2
+  },
+  {
+    "id": 5,
+    "name": "Anatomy Atlas",
+    "icon": "Accessibility",
+    "group": 2
+  },
+  {
+    "id": 6,
+    "name": "Laboratory",
+    "icon": "FlaskConical",
+    "group": 1
+  },
+  {
+    "id": 7,
+    "name": "Emergency",
+    "icon": "Siren",
+    "group": 2
+  },
+  {
+    "id": 8,
+    "name": "Infectious Diseases",
+    "icon": "Bug",
+    "group": 2
+  },
+  {
+    "id": 9,
+    "name": "Paediatrics",
+    "icon": "Baby",
+    "group": 2
+  },
+  {
+    "id": 10,
+    "name": "Obstetrics & Gynaecology",
+    "icon": "HeartHandshake",
+    "group": 2
+  },
+  {
+    "id": 11,
+    "name": "Immunisation",
+    "icon": "ShieldPlus",
+    "group": 2
+  },
+  {
+    "id": 12,
+    "name": "Drug Interactions",
+    "icon": "GitCompare",
+    "group": 1
+  },
+  {
+    "id": 13,
+    "name": "Medical Calculators",
+    "icon": "Calculator",
+    "group": 1
+  },
+  {
+    "id": 14,
+    "name": "Medical Dictionary",
+    "icon": "BookA",
+    "group": 2
+  },
+  {
+    "id": 15,
+    "name": "Medical Imaging",
+    "icon": "ScanLine",
+    "group": 2
+  },
+  {
+    "id": 16,
+    "name": "Clinical Notes",
+    "icon": "ClipboardPenLine",
+    "group": 1
+  },
+  {
+    "id": 17,
+    "name": "AI Assistant",
+    "icon": "Sparkles",
+    "group": 1
+  },
+  {
+    "id": 18,
+    "name": "Referral & Follow-up",
+    "icon": "Send",
+    "group": 1
+  },
+  {
+    "id": 19,
+    "name": "Medical Learning",
+    "icon": "GraduationCap",
+    "group": 4
+  },
+  {
+    "id": 20,
+    "name": "MOH Updates",
+    "icon": "Newspaper",
+    "group": 2
+  },
+  {
+    "id": 21,
+    "name": "Cardiology",
+    "icon": "HeartPulse",
+    "group": 3
+  },
+  {
+    "id": 22,
+    "name": "Respiratory Medicine",
+    "icon": "Wind",
+    "group": 3
+  },
+  {
+    "id": 23,
+    "name": "Endocrinology",
+    "icon": "Dna",
+    "group": 3
+  },
+  {
+    "id": 24,
+    "name": "Nephrology",
+    "icon": "Bean",
+    "group": 3
+  },
+  {
+    "id": 25,
+    "name": "Neurology",
+    "icon": "Brain",
+    "group": 3
+  },
+  {
+    "id": 26,
+    "name": "Gastroenterology",
+    "icon": "Activity",
+    "group": 3
+  },
+  {
+    "id": 27,
+    "name": "Dermatology",
+    "icon": "Hand",
+    "group": 3
+  },
+  {
+    "id": 28,
+    "name": "Orthopaedics",
+    "icon": "Bone",
+    "group": 3
+  },
+  {
+    "id": 29,
+    "name": "Psychiatry",
+    "icon": "BrainCircuit",
+    "group": 3
+  },
+  {
+    "id": 30,
+    "name": "Ophthalmology",
+    "icon": "Eye",
+    "group": 3
+  },
+  {
+    "id": 31,
+    "name": "ENT",
+    "icon": "Ear",
+    "group": 3
+  },
+  {
+    "id": 32,
+    "name": "Haematology",
+    "icon": "Droplets",
+    "group": 3
+  },
+  {
+    "id": 33,
+    "name": "Oncology",
+    "icon": "Ribbon",
+    "group": 3
+  },
+  {
+    "id": 34,
+    "name": "Medical Procedures",
+    "icon": "Scissors",
+    "group": 2
+  },
+  {
+    "id": 35,
+    "name": "Antibiotics",
+    "icon": "PillBottle",
+    "group": 2
+  },
+  {
+    "id": 36,
+    "name": "Clinical Scoring",
+    "icon": "ListChecks",
+    "group": 1
+  },
+  {
+    "id": 37,
+    "name": "Nutrition & Dietetics",
+    "icon": "Apple",
+    "group": 2
+  },
+  {
+    "id": 38,
+    "name": "Wound Care",
+    "icon": "Bandage",
+    "group": 2
+  },
+  {
+    "id": 39,
+    "name": "Unit Converter",
+    "icon": "ArrowLeftRight",
+    "group": 1
+  },
+  {
+    "id": 40,
+    "name": "Patient Education",
+    "icon": "Presentation",
+    "group": 4
+  }
+]

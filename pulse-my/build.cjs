@@ -1,0 +1,9 @@
+const fs=require('fs'),L=require('lucide')
+let names='Drug Directory|Dosage Calculator|Symptom Checker|KKM Guidelines|Anatomy Atlas|Laboratory|Emergency|Infectious Diseases|Paediatrics|Obstetrics & Gynaecology|Immunisation|Drug Interactions|Medical Calculators|Medical Dictionary|Medical Imaging|Clinical Notes|AI Assistant|Referral & Follow-up|Medical Learning|MOH Updates|Cardiology|Respiratory Medicine|Endocrinology|Nephrology|Neurology|Gastroenterology|Dermatology|Orthopaedics|Psychiatry|Ophthalmology|ENT|Haematology|Oncology|Medical Procedures|Antibiotics|Clinical Scoring|Nutrition & Dietetics|Wound Care|Unit Converter|Patient Education'.split('|')
+let icons='Pill Syringe Stethoscope BookOpenCheck Accessibility FlaskConical Siren Bug Baby HeartHandshake ShieldPlus GitCompare Calculator BookA ScanLine ClipboardPenLine Sparkles Send GraduationCap Newspaper HeartPulse Wind Dna Bean Brain Activity Hand Bone BrainCircuit Eye Ear Droplets Ribbon Scissors PillBottle ListChecks Apple Bandage ArrowLeftRight Presentation'.split(' ')
+let svg={}
+for(let k of icons.concat('House Search Star Clock3 Settings PanelLeft Activity LayoutGrid List ChevronRight ArrowLeft Plus Sun Moon UserRound UserRoundPlus CalendarDays X Pencil Check LockKeyhole TriangleAlert ExternalLink Trash2 ShieldCheck Bell Languages Menu Heart BookOpen Microscope GripVertical CircleHelp'.split(' '))){
+svg[k]=L[k].map(([t,a])=>'<'+t+' '+Object.entries(a).map(([p,v])=>p+'="'+v+'"').join(' ')+'/>').join('')}
+fs.writeFileSync('icons.json',JSON.stringify(svg))
+fs.copyFileSync(require.resolve('lucide').split('dist')[0]+'LICENSE','lucide-LICENSE.txt')
+fs.writeFileSync('apps.json',JSON.stringify(names.map((name,i)=>({id:i+1,name,icon:icons[i],group:i>=20&&i<33?3:[2,3,6,12,13,16,17,18,36,39].includes(i+1)?1:[19,40].includes(i+1)?4:2})),null,2))

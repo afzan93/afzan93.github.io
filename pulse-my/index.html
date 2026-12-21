@@ -1,0 +1,558 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=theme-color content="#087e79"><meta name="author" content="PulseForge Studio"><title>MedAssist MY • Malaysian Clinical Companion</title><link rel=manifest href=manifest.json><style>*{box-sizing:border-box}body{--bg:#f6f9fc;--card:white;--ink:#10294b;--mut:#586c84;--line:#e1e8ef;--teal:#047974;--soft:#e0f6f3;--side:225px;margin:0;background:var(--bg);color:var(--ink);font:15px Inter,"Segoe UI",sans-serif;padding-left:var(--side)}body.dark{--bg:#0b1524;--card:#15263c;--ink:#edf6ff;--mut:#afc0d6;--line:#2b415a;--teal:#64ded1;--soft:#174441;color-scheme:dark}
+button,a,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);padding:11px 14px;border-radius:12px;min-height:43px}button,a{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font-weight:600;transition:.16s}button:hover,a:hover{border-color:#52bdb6;color:var(--teal);transform:translateY(-1px)}button:disabled{opacity:.65;cursor:default}svg{width:20px;height:20px;flex:none;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.2vw,34px);letter-spacing:-1px}h2{font-size:21px;letter-spacing:-.55px}h3{font-size:17px}small,.muted{color:var(--mut);font-size:13px;line-height:1.6}aside,header,footer{background:var(--card);display:flex;align-items:center;gap:10px;z-index:4}aside{position:fixed;inset:0 auto 0 0;width:var(--side);padding:22px 15px;flex-direction:column;align-items:stretch;border-right:1px solid var(--line);overflow:auto}header{height:78px;padding:0 3.4%;border-bottom:1px solid var(--line);position:sticky;top:0}footer{display:none}.brand{font-size:20px;letter-spacing:-.8px;font-weight:750;display:flex;gap:9px;align-items:center;margin:0 auto 22px}.brand b{color:var(--teal)}.logo,.avatar,.tile{display:grid;place-items:center;flex:none}.logo{width:38px;height:38px;border-radius:12px;background:#058884;color:white}.logo svg{width:29px;height:29px}.avatar{background:#163856;color:white;border-radius:50%;width:43px;padding:0}.plain,aside button,footer button,.switch button{border:0;background:transparent;color:var(--mut);padding:9px}.plain:hover,aside button:hover,.on,aside .on{background:var(--soft);color:var(--teal)}aside button{justify-content:flex-start;padding:13px;gap:13px;font-size:14px}aside small{margin:14px 12px 2px;font-size:11px;letter-spacing:1.4px;font-weight:bold}.grow{flex:1}.switch,.row,.bar,.wrap,.tabs{display:flex;align-items:center;gap:10px}.wrap,.tabs{flex-wrap:wrap}.bar{justify-content:space-between;margin:28px 0 15px}.switch{background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:13px;gap:2px}.switch button{min-height:34px;font-size:14px;padding:8px 15px;border-radius:9px}.switch .on{background:var(--card);box-shadow:0 1px 5px #12345624}.danger{background:#ffeff0;color:#bc2636;border-color:#ffd7da}.primary,.primary:hover{background:#047c78;color:white;border:0;padding:12px 20px}.search{display:flex;align-items:center;gap:8px;border-radius:13px;background:var(--card);border:1px solid var(--line);padding:0 15px;color:var(--mut);margin:15px 0}.search input{width:100%;padding:13px 0;border:0;outline:none;background:transparent;color:var(--ink);min-width:0}.search:focus-within{border-color:var(--teal)}header .search{flex:1;max-width:580px;background:var(--bg)}kbd{border:1px solid var(--line);padding:3px 8px;border-radius:5px}main{max-width:1540px;margin:auto;padding:26px 3.4% 90px}.hero{background:linear-gradient(110deg,#e6f8f4,#c1efec);position:relative;isolation:isolate;border-radius:23px;overflow:hidden;padding:29px 32px;color:#10294b}.sky{position:absolute;right:0;bottom:0;width:61%;height:auto;max-height:100%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 30%)}.hero .row{font-size:14px;color:#315d67;margin:12px 0 22px}.hero .row svg{width:17px}.hero button{min-height:44px}.hero .switch{background:#ffffffa8;border:0;width:max-content}.hero .switch button{color:#345469}.hero .switch .on{background:white;color:#00736f}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}.app,.panel,dialog{background:var(--card);border:1px solid var(--line);box-shadow:0 3px 9px #183e6606;border-radius:18px;position:relative}.launch{width:100%;height:100%;min-height:139px;flex-direction:column;background:none;border:0;gap:13px;padding:18px 7px;font-size:14px;line-height:1.3}.app:hover{border-color:#78ccc6;box-shadow:0 5px 14px #19395710}.tile{width:58px;height:58px;border-radius:18px;background:var(--t);color:var(--c)}.tile svg{width:31px;height:31px;stroke-width:1.85}.star{position:absolute;top:1px;right:2px;color:#a1afbf;min-height:34px;padding:8px}.star svg{width:16px;height:16px}.gold svg{color:#efa918;fill:#ffc443}.list{grid-template-columns:repeat(2,1fr)}.list .launch{flex-direction:row;min-height:72px;justify-content:start;padding:10px 42px 10px 14px;text-align:left}.list .tile{width:43px;height:43px;border-radius:13px}.list .tile svg{width:24px}.tabs{margin-bottom:17px;gap:8px}.tabs button{font-size:13px;border-radius:25px;padding:8px 16px;min-height:36px}.tabs .on{background:#123353;color:white;border-color:transparent}.panel{padding:22px;margin:14px 0;line-height:1.55}.panel>*+*,dialog>*+*{margin-top:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:15px}label{display:grid;gap:6px;font-size:14px;font-weight:600}textarea,input,select{min-width:0;width:100%;font-weight:400}textarea{min-height:105px;resize:vertical}.notice{background:var(--soft);color:var(--teal);padding:12px 15px;border-radius:12px;line-height:1.55;font-size:14px;margin:15px 0}.warn{background:#fff1d8;color:#874600}details{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}summary{font-weight:600;cursor:pointer}details p{margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}dialog{position:fixed;color:var(--ink);width:min(450px,96vw);padding:24px}dialog::backdrop{background:#10294b66}.slim{--side:74px}.slim aside span,.slim aside small{display:none}.slim aside button{padding:11px}.compact{display:none}[hidden]{display:none!important}
+@media(max-width:1180px){body{--side:76px}aside span,aside small{display:none}.slim aside{width:225px}.slim aside span,.slim aside small{display:block}.grid{gap:10px}.launch{font-size:13px}.switch button{padding:8px}.sky{right:-5%}}
+@media(max-width:950px){.grid:not(.list){grid-template-columns:repeat(5,1fr)}header .switch svg,header kbd{display:none}.hero{padding:24px}.sky{right:-9%}}
+@media(max-width:780px){body,.slim{padding:0}aside,header .menu,header .theme,header .switch,header .danger span{display:none}.compact{display:flex}header{height:64px;gap:6px}footer{display:flex;position:fixed;bottom:0;width:100%;justify-content:space-around;padding:5px 0 max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--line);gap:0}footer button{flex-direction:column;font-size:11px;padding:7px 4px;gap:4px}main{padding-top:15px}.hero{padding:20px}.hero .row{font-size:12px;gap:6px;margin:10px 0 15px}.sky{width:65%;right:-14%}.grid:not(.list){grid-template-columns:repeat(3,1fr)}.list{grid-template-columns:1fr}.launch{font-size:12px;min-height:119px;padding:20px 5px 12px;gap:9px}.tile{width:48px;height:48px;border-radius:15px}.tile svg{width:26px}.star{right:-3px;top:-4px}.star svg{width:14px}.bar{margin:17px 0 10px;gap:3px}.bar button{font-size:12px}h2{font-size:18px}.tabs{flex-wrap:nowrap;overflow:auto}.tabs button{white-space:nowrap}.panel{padding:15px}.compact.switch{margin-bottom:12px;justify-content:center}.compact.switch button{flex:1}.hero h1{font-size:22px}header input{font-size:14px}.hero .primary{padding:10px 13px;font-size:13px}}
+@media print{body{padding:0;background:white;color:black}aside,header,footer,main>*:not(.print),button,dialog{display:none!important}.print{background:white;color:black;border:0}}
+header .grow{flex:0;margin-left:auto}header .search{min-width:0}@media(max-width:780px){header .grow{display:none}.bar h1{overflow-wrap:anywhere;min-width:0}.bar button{flex-shrink:0}.hero h1{overflow-wrap:anywhere}}
+</style><body><aside></aside><header></header><main>Loading MedAssist MY…</main><footer></footer><dialog></dialog><script>const apps=[
+  {
+    "id": 1,
+    "name": "Drug Directory",
+    "icon": "Pill",
+    "group": 2
+  },
+  {
+    "id": 2,
+    "name": "Dosage Calculator",
+    "icon": "Syringe",
+    "group": 1
+  },
+  {
+    "id": 3,
+    "name": "Symptom Checker",
+    "icon": "Stethoscope",
+    "group": 1
+  },
+  {
+    "id": 4,
+    "name": "KKM Guidelines",
+    "icon": "BookOpenCheck",
+    "group": 2
+  },
+  {
+    "id": 5,
+    "name": "Anatomy Atlas",
+    "icon": "Accessibility",
+    "group": 2
+  },
+  {
+    "id": 6,
+    "name": "Laboratory",
+    "icon": "FlaskConical",
+    "group": 1
+  },
+  {
+    "id": 7,
+    "name": "Emergency",
+    "icon": "Siren",
+    "group": 2
+  },
+  {
+    "id": 8,
+    "name": "Infectious Diseases",
+    "icon": "Bug",
+    "group": 2
+  },
+  {
+    "id": 9,
+    "name": "Paediatrics",
+    "icon": "Baby",
+    "group": 2
+  },
+  {
+    "id": 10,
+    "name": "Obstetrics & Gynaecology",
+    "icon": "HeartHandshake",
+    "group": 2
+  },
+  {
+    "id": 11,
+    "name": "Immunisation",
+    "icon": "ShieldPlus",
+    "group": 2
+  },
+  {
+    "id": 12,
+    "name": "Drug Interactions",
+    "icon": "GitCompare",
+    "group": 1
+  },
+  {
+    "id": 13,
+    "name": "Medical Calculators",
+    "icon": "Calculator",
+    "group": 1
+  },
+  {
+    "id": 14,
+    "name": "Medical Dictionary",
+    "icon": "BookA",
+    "group": 2
+  },
+  {
+    "id": 15,
+    "name": "Medical Imaging",
+    "icon": "ScanLine",
+    "group": 2
+  },
+  {
+    "id": 16,
+    "name": "Clinical Notes",
+    "icon": "ClipboardPenLine",
+    "group": 1
+  },
+  {
+    "id": 17,
+    "name": "AI Assistant",
+    "icon": "Sparkles",
+    "group": 1
+  },
+  {
+    "id": 18,
+    "name": "Referral & Follow-up",
+    "icon": "Send",
+    "group": 1
+  },
+  {
+    "id": 19,
+    "name": "Medical Learning",
+    "icon": "GraduationCap",
+    "group": 4
+  },
+  {
+    "id": 20,
+    "name": "MOH Updates",
+    "icon": "Newspaper",
+    "group": 2
+  },
+  {
+    "id": 21,
+    "name": "Cardiology",
+    "icon": "HeartPulse",
+    "group": 3
+  },
+  {
+    "id": 22,
+    "name": "Respiratory Medicine",
+    "icon": "Wind",
+    "group": 3
+  },
+  {
+    "id": 23,
+    "name": "Endocrinology",
+    "icon": "Dna",
+    "group": 3
+  },
+  {
+    "id": 24,
+    "name": "Nephrology",
+    "icon": "Bean",
+    "group": 3
+  },
+  {
+    "id": 25,
+    "name": "Neurology",
+    "icon": "Brain",
+    "group": 3
+  },
+  {
+    "id": 26,
+    "name": "Gastroenterology",
+    "icon": "Activity",
+    "group": 3
+  },
+  {
+    "id": 27,
+    "name": "Dermatology",
+    "icon": "Hand",
+    "group": 3
+  },
+  {
+    "id": 28,
+    "name": "Orthopaedics",
+    "icon": "Bone",
+    "group": 3
+  },
+  {
+    "id": 29,
+    "name": "Psychiatry",
+    "icon": "BrainCircuit",
+    "group": 3
+  },
+  {
+    "id": 30,
+    "name": "Ophthalmology",
+    "icon": "Eye",
+    "group": 3
+  },
+  {
+    "id": 31,
+    "name": "ENT",
+    "icon": "Ear",
+    "group": 3
+  },
+  {
+    "id": 32,
+    "name": "Haematology",
+    "icon": "Droplets",
+    "group": 3
+  },
+  {
+    "id": 33,
+    "name": "Oncology",
+    "icon": "Ribbon",
+    "group": 3
+  },
+  {
+    "id": 34,
+    "name": "Medical Procedures",
+    "icon": "Scissors",
+    "group": 2
+  },
+  {
+    "id": 35,
+    "name": "Antibiotics",
+    "icon": "PillBottle",
+    "group": 2
+  },
+  {
+    "id": 36,
+    "name": "Clinical Scoring",
+    "icon": "ListChecks",
+    "group": 1
+  },
+  {
+    "id": 37,
+    "name": "Nutrition & Dietetics",
+    "icon": "Apple",
+    "group": 2
+  },
+  {
+    "id": 38,
+    "name": "Wound Care",
+    "icon": "Bandage",
+    "group": 2
+  },
+  {
+    "id": 39,
+    "name": "Unit Converter",
+    "icon": "ArrowLeftRight",
+    "group": 1
+  },
+  {
+    "id": 40,
+    "name": "Patient Education",
+    "icon": "Presentation",
+    "group": 4
+  }
+];
+const icons={"Pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>","Syringe":"<path d=\"m18 2 4 4\"/><path d=\"m17 7 3-3\"/><path d=\"M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5\"/><path d=\"m9 11 4 4\"/><path d=\"m5 19-3 3\"/><path d=\"m14 4 6 6\"/>","Stethoscope":"<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>","BookOpenCheck":"<path d=\"M12 21V7\"/><path d=\"m16 12 2 2 4-4\"/><path d=\"M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3\"/>","Accessibility":"<circle cx=\"16\" cy=\"4\" r=\"1\"/><path d=\"m18 19 1-7-6 1\"/><path d=\"m5 8 3-3 5.5 3-2.36 3.5\"/><path d=\"M4.24 14.5a5 5 0 0 0 6.88 6\"/><path d=\"M13.76 17.5a5 5 0 0 0-6.88-6\"/>","FlaskConical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","Siren":"<path d=\"M7 18v-6a5 5 0 1 1 10 0v6\"/><path d=\"M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z\"/><path d=\"M21 12h1\"/><path d=\"M18.5 4.5 18 5\"/><path d=\"M2 12h1\"/><path d=\"M12 2v1\"/><path d=\"m4.929 4.929.707.707\"/><path d=\"M12 12v6\"/>","Bug":"<path d=\"M12 20v-9\"/><path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M21 21a4 4 0 0 0-3.81-4\"/><path d=\"M21 5a4 4 0 0 1-3.55 3.97\"/><path d=\"M22 13h-4\"/><path d=\"M3 21a4 4 0 0 1 3.81-4\"/><path d=\"M3 5a4 4 0 0 0 3.55 3.97\"/><path d=\"M6 13H2\"/><path d=\"m8 2 1.88 1.88\"/><path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\"/>","Baby":"<path d=\"M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5\"/><path d=\"M15 12h.01\"/><path d=\"M19.38 6.813A9 9 0 0 1 20.8 10.2a2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1\"/><path d=\"M9 12h.01\"/>","HeartHandshake":"<path d=\"M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762\"/>","ShieldPlus":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"M9 12h6\"/><path d=\"M12 9v6\"/>","GitCompare":"<circle cx=\"18\" cy=\"18\" r=\"3\"/><circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M13 6h3a2 2 0 0 1 2 2v7\"/><path d=\"M11 18H8a2 2 0 0 1-2-2V9\"/>","Calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","BookA":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/><path d=\"m8 13 4-7 4 7\"/><path d=\"M9.1 11h5.7\"/>","ScanLine":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","ClipboardPenLine":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.5\"/><path d=\"M16 4h2a2 2 0 0 1 1.73 1\"/><path d=\"M8 18h1\"/><path d=\"M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>","Sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","Send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","GraduationCap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","Newspaper":"<path d=\"M15 18h-5\"/><path d=\"M18 14h-8\"/><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\"/><rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\"/>","HeartPulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/><path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\"/>","Wind":"<path d=\"M12.8 19.6A2 2 0 1 0 14 16H2\"/><path d=\"M17.5 8a2.5 2.5 0 1 1 2 4H2\"/><path d=\"M9.8 4.4A2 2 0 1 1 11 8H2\"/>","Dna":"<path d=\"m10 16 1.5 1.5\"/><path d=\"m14 8-1.5-1.5\"/><path d=\"M15 2c-1.798 1.998-2.518 3.995-2.807 5.993\"/><path d=\"m16.5 10.5 1 1\"/><path d=\"m17 6-2.891-2.891\"/><path d=\"M2 15c6.667-6 13.333 0 20-6\"/><path d=\"m20 9 .891.891\"/><path d=\"M3.109 14.109 4 15\"/><path d=\"m6.5 12.5 1 1\"/><path d=\"m7 18 2.891 2.891\"/><path d=\"M9 22c1.798-1.998 2.518-3.995 2.807-5.993\"/>","Bean":"<path d=\"M10.165 6.598C9.954 7.478 9.64 8.36 9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402Z\"/><path d=\"M5.341 10.62a4 4 0 1 0 5.279-5.28\"/>","Brain":"<path d=\"M12 18V5\"/><path d=\"M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4\"/><path d=\"M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5\"/><path d=\"M17.997 5.125a4 4 0 0 1 2.526 5.77\"/><path d=\"M18 18a4 4 0 0 0 2-7.464\"/><path d=\"M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517\"/><path d=\"M6 18a4 4 0 0 1-2-7.464\"/><path d=\"M6.003 5.125a4 4 0 0 0-2.526 5.77\"/>","Activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","Hand":"<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/><path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/><path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","Bone":"<path d=\"M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z\"/>","BrainCircuit":"<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\"/><path d=\"M9 13a4.5 4.5 0 0 0 3-4\"/><path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\"/><path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\"/><path d=\"M6 18a4 4 0 0 1-1.967-.516\"/><path d=\"M12 13h4\"/><path d=\"M12 18h6a2 2 0 0 1 2 2v1\"/><path d=\"M12 8h8\"/><path d=\"M16 8V5a2 2 0 0 1 2-2\"/><circle cx=\"16\" cy=\"13\" r=\".5\"/><circle cx=\"18\" cy=\"3\" r=\".5\"/><circle cx=\"20\" cy=\"21\" r=\".5\"/><circle cx=\"20\" cy=\"8\" r=\".5\"/>","Eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Ear":"<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\"/><path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\"/>","Droplets":"<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z\"/><path d=\"M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\"/>","Ribbon":"<path d=\"M12 11.22C11 9.997 10 9 10 8a2 2 0 0 1 4 0c0 1-.998 2.002-2.01 3.22\"/><path d=\"m12 18 2.57-3.5\"/><path d=\"M6.243 9.016a7 7 0 0 1 11.507-.009\"/><path d=\"M9.35 14.53 12 11.22\"/><path d=\"M9.35 14.53C7.728 12.246 6 10.221 6 7a6 5 0 0 1 12 0c-.005 3.22-1.778 5.235-3.43 7.5l3.557 4.527a1 1 0 0 1-.203 1.43l-1.894 1.36a1 1 0 0 1-1.384-.215L12 18l-2.679 3.593a1 1 0 0 1-1.39.213l-1.865-1.353a1 1 0 0 1-.203-1.422z\"/>","Scissors":"<circle cx=\"6\" cy=\"6\" r=\"3\"/><path d=\"M8.12 8.12 12 12\"/><path d=\"M20 4 8.12 15.88\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M14.8 14.8 20 20\"/>","PillBottle":"<path d=\"M18 11h-4a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h4\"/><path d=\"M6 7v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7\"/><rect width=\"16\" height=\"5\" x=\"4\" y=\"2\" rx=\"1\"/>","ListChecks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","Apple":"<path d=\"M12 6.528V3a1 1 0 0 1 1-1h0\"/><path d=\"M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21\"/>","Bandage":"<path d=\"M10 10.01h.01\"/><path d=\"M10 14.01h.01\"/><path d=\"M14 10.01h.01\"/><path d=\"M14 14.01h.01\"/><path d=\"M18 6v12\"/><path d=\"M6 6v12\"/><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/>","ArrowLeftRight":"<path d=\"M8 3 4 7l4 4\"/><path d=\"M4 7h16\"/><path d=\"m16 21 4-4-4-4\"/><path d=\"M20 17H4\"/>","Presentation":"<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>","House":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","Clock3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","PanelLeft":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>","LayoutGrid":"<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>","List":"<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","ArrowLeft":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","Moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","UserRound":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","UserRoundPlus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"M19 16v6\"/><path d=\"M22 19h-6\"/>","CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","LockKeyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","TriangleAlert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","ExternalLink":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","Bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","Languages":"<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","Heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","BookOpen":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","Microscope":"<path d=\"M6 18h8\"/><path d=\"M3 22h18\"/><path d=\"M14 22a7 7 0 1 0 0-14h-1\"/><path d=\"M9 14h2\"/><path d=\"M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z\"/><path d=\"M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3\"/>","GripVertical":"<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>","CircleHelp":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>"};
+const library={
+  "sources": [
+    [
+      "KKM • Clinical practice guidelines",
+      "https://jknsabah.moh.gov.my/hqe1/panduan-amalan-klinikal-cpg"
+    ],
+    [
+      "FUKKM • Medicines formulary",
+      "https://pharmacy.moh.gov.my/ms/apps/fukkm"
+    ],
+    [
+      "NPRA • Drug safety alerts",
+      "https://www.npra.gov.my/index.php/en/health-professionals/safety-alertsen.html"
+    ],
+    [
+      "MOH • National Antimicrobial Guideline",
+      "https://sites.google.com/moh.gov.my/nag/home"
+    ],
+    [
+      "MOH • Malaysia",
+      "https://www.moh.gov.my/"
+    ]
+  ],
+  "terms": [
+    "Heart|Jantung|Cor",
+    "Lung|Paru-paru|Pulmo",
+    "Kidney|Buah pinggang|Ren",
+    "Liver|Hati|Hepar",
+    "Brain|Otak|Cerebrum (cerebral hemispheres)",
+    "Skin|Kulit|Cutis",
+    "Blood pressure|Tekanan darah|BP",
+    "Body mass index|Indeks jisim badan|BMI",
+    "Heart rate|Kadar denyutan jantung|HR",
+    "Respiratory rate|Kadar pernafasan|RR",
+    "Diabetes mellitus|Kencing manis|DM",
+    "Hypertension|Tekanan darah tinggi|High blood pressure",
+    "Headache|Sakit kepala|",
+    "Fever|Demam|",
+    "Cough|Batuk|",
+    "Shortness of breath|Sesak nafas|SOB",
+    "Chest pain|Sakit dada|",
+    "Full blood count|Kiraan darah penuh|FBC",
+    "Electrocardiogram|Elektrokardiogram|ECG",
+    "Bone|Tulang|Os"
+  ],
+  "topics": [
+    "Diabetes mellitus",
+    "Hypertension",
+    "Dyslipidaemia",
+    "Obesity",
+    "Asthma",
+    "COPD",
+    "Pneumonia",
+    "Dengue",
+    "Influenza",
+    "Measles",
+    "HFMD",
+    "COVID-19",
+    "Tuberculosis",
+    "Malaria",
+    "Leptospirosis",
+    "Melioidosis",
+    "Urinary tract infection",
+    "Chronic kidney disease",
+    "Acute kidney injury",
+    "Stroke",
+    "Acute coronary syndrome",
+    "Heart failure",
+    "Thyroid disorders",
+    "Gastroenteritis",
+    "Gastritis",
+    "GERD",
+    "Arthritis",
+    "Gout",
+    "Depression",
+    "Anxiety",
+    "Epilepsy",
+    "Dermatology",
+    "Primary care"
+  ],
+  "drugs": [
+    "Amoxicillin",
+    "Aspirin",
+    "Atorvastatin",
+    "Cetirizine",
+    "Metformin",
+    "Paracetamol",
+    "Salbutamol"
+  ],
+  "emergency": [
+    "ABCDE assessment",
+    "Cardiac arrest",
+    "Anaphylaxis",
+    "Sepsis",
+    "Shock",
+    "Acute asthma",
+    "Hypoglycaemia",
+    "Diabetic emergencies",
+    "Seizures",
+    "Stroke",
+    "Acute coronary syndrome",
+    "Poisoning",
+    "Trauma",
+    "Paediatric emergencies",
+    "Obstetric emergencies"
+  ]
+}
+
+;
+// Inactive adapters. The demo has no credentials and cannot publish or authorise care.
+const Gateway=Object.freeze({
+ async request(route,csrf,body){
+ if(location.protocol!=='https:'||!['session','references','review','assistant','incidents'].includes(route))throw Error('Secure server required')
+ if(body&&!csrf)throw Error('CSRF token required')
+ const r=await fetch('/api/v1/'+route,{method:body?'POST':'GET',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf||''},body:body?JSON.stringify(body):undefined})
+ if(!r.ok)throw Error('Service unavailable')
+ return r.json()
+ },
+ // The server must authenticate the reviewer and sign the release. No trust root ships with this demo.
+ async replaceReferences(bundle,verifyRelease){
+ if(!verifyRelease||await verifyRelease(bundle)!==true)throw Error('Untrusted release')
+ const rows=bundle.records
+ if(!rows.every(r=>r.status==='Approved'&&['id','title','organisation','revision','effective','reviewed','nextReview','url','reviewer','history'].every(k=>r[k])&&Date.parse(r.effective)<=Date.now()&&Date.parse(r.nextReview)>Date.now()))throw Error('Invalid release')
+ const req=indexedDB.open('medassist-public-references',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('records',{keyPath:'id'})
+ return new Promise((resolve,reject)=>{req.onerror=()=>reject(req.error);req.onsuccess=()=>{
+ const db=req.result,tx=db.transaction('records','readwrite'),s=tx.objectStore('records')
+ s.clear();rows.forEach(r=>s.add(r));tx.oncomplete=()=>{db.close();resolve()};tx.onabort=()=>reject(tx.error)
+ }})
+ }
+})
+
+function calculate(type,x,y){
+if(!Number.isFinite(x)||x<=0||x>1000000)throw Error('Enter a positive value up to 1,000,000.')
+if(type==='BMI'){
+if(x>650||!Number.isFinite(y)||y<50||y>275)throw Error('Check kg and cm. Demo limits are 650 kg and 50–275 cm.')
+return x/(y/100)**2}
+if(type==='kg → g')return x*1000
+if(type==='g → mg')return x*1000
+if(type==='mL → L')return x/1000
+if(type==='cm → m')return x/100
+throw Error('Unavailable')}
+if(typeof module!=='undefined')module.exports=calculate
+
+function skyline(){
+let buildings=(n,y,c)=>Array.from({length:n},(_,i)=>{let x=i*25,h=15+(i*71+y*9)%68;return '<rect x="'+x+'" y="'+(y-h)+'" width="23" height="110" fill="'+c+'"/>'}).join('')
+return `<svg class="sky" viewBox="0 0 600 210" aria-hidden="true"><defs>
+<pattern id="windows" width="7" height="7" patternUnits="userSpaceOnUse"><path stroke="#dcffff" opacity=".6" d="M2 1v4"/></pattern>
+<g id="tower"><path fill="#198e99" d="M-19 197V104h3V76h3V61h4V48h4V36h3L0 7l2 29h3v12h4v13h4v15h3v28h3v93Z"/><path fill="#79cdc8" d="M-16 195V76h4V62h4V49h7v146Z"/>
+${Array.from({length:36},(_,i)=>{let w=i<4?6:i<8?10:i<14?15:i<20?18:21;return '<path d="M-'+w+' '+(40+4*i)+'h'+2*w+'" stroke="#daffff" stroke-width="1.6"/>'}).join('')}</g></defs>
+<circle cx="437" cy="94" r="63" fill="#fff6cd"/><path fill="#fff" opacity=".75" d="M123 85q12-14 29-9q20-35 46-3q19-3 26 12M457 52q14-13 30-9q20-30 42-1q19-4 25 10"/>
+<path fill="#b2e8df" d="M0 210Q90 98 211 133T410 125T630 88V210"/>
+${buildings(25,208,'#96dad6')}
+<path fill="#54b8bb" d="M235 190l7-114h-7l-6-13h20l-5-5-2-33-2 33-6 5h23l-6 13h-6l9 114M490 199V93l35-28v134M148 190v-72l25-22v94"/>
+<path fill="#2c969f" d="M508 199V89l17-24v134M321 106h75v6h-75"/><path d="M329 137l27-28 26 28" stroke="#28969f" stroke-width="3" fill="none"/>
+<use href="#tower" x="325"/><use href="#tower" x="388"/>
+${buildings(25,244,'#48afb1')}<path fill="url(#windows)" d="M490 97l35-29v126h-35M148 119l25-23v90h-25M421 124h27v80h-27"/>
+<path stroke="#398e95" stroke-width="1.8" fill="none" d="M269 47q6-2 9 4q2-7 9-7M191 34q6-2 10 4q4-8 12-7M540 75q6-2 9 4q2-7 8-7"/>
+${[0,1].map(j=>Array.from({length:32},(_,i)=>'<circle cx="'+(i*20)+'" cy="'+(201+j*18-13*Math.sin(i*.55+j))+'" r="'+(18+i%5*3)+'" fill="'+['#309f9e','#177e88'][j]+'"/>').join('')).join('')}</svg>`}
+
+const steps=['New Patient','Symptom Checker','Red Flag Assessment','Differential Diagnosis','KKM Guidelines','Investigation','Medication Reference','Dosage Calculator','Drug Interaction Check','Doctor Verification','Clinical Notes','Referral & Follow-up']
+const groups=[
+'Case alias|Age|Age unit|Sex|Weight (kg)|Height (cm)|Medical history|Drug allergies|Current medications|Renal function|Hepatic function|Pregnancy status',
+'Chief complaint|Duration|Temperature (°C)|Blood pressure (mmHg)|Heart rate (/min)|Respiratory rate (/min)|SpO₂ (%)|Pain (0–10)|Vaccination history|Travel history|Exposure history|Associated symptoms|Physical examination',
+'Red flag status|Emergency assessment findings',
+'Differentials to consider|Supporting findings|Contradictory findings|Additional questions|Examination plan',
+'Guideline title and edition|Section or page|Referral criteria|Notification requirements',
+'Investigation plan|Results and units',
+'Selected medication|Indication|Concentration and units|Route',
+'Dose basis|Reference for manual review',
+'Drug pairs|Food and disease conflicts|Allergy and duplicate review|Severity and management reference',
+'Reviewer alias|Review comments',
+'Template|Subjective|Objective|Assessment|Plan|Additional notes',
+'Priority|Destination|Referral reason|Required investigations|Follow-up date|Follow-up notes'].map(x=>x.split('|'))
+const options={'Age unit':['Years','Months','Days'],Sex:['Female','Male','Other','Unknown'],'Red flag status':['Concern identified','Uncertain','None identified by clinician'],'Dose basis':['mg/kg/dose','mg/kg/day'],Template:['SOAP','History taking','Physical examination','Discharge summary','Clinical case summary','Follow-up','Patient education'],Priority:['Emergency','Urgent','Routine','Specialist']}
+function change(k,v){p[k]=v;if(groups.slice(0,10).flat().includes(k))p.verified=false;if(k==='Red flag status')draw();if($('#output'))$('#output').textContent=report()}
+function fields(arr){return '<div class="fields">'+arr.map(k=>{
+let handler=' autocomplete="off" oninput="change(this.getAttribute(\'aria-label\'),this.value)" aria-label="'+k+'"',v=esc(p[k])
+return '<label>'+k+(options[k]?'<select'+handler+'><option value="">Choose…</option>'+options[k].map(o=>'<option '+(v===o?'selected':'')+'>'+o+'</option>').join('')+'</select>':groups[10].includes(k)||k.includes('notes')?'<textarea'+handler+'>'+v+'</textarea>':'<input'+handler+' value="'+v+'" '+(k==='Follow-up date'?'type=date':/^(Age$|Weight|Height|Temperature|Heart rate|Respiratory rate|SpO|Pain)/.test(k)?'type=number min=0 step=any':'')+'>')+'</label>'}).join('')+'</div>'}
+function flow(i){if(i===9&&step===8)p.branch=8;if(!consult)return fresh();if(i>9&&!p.verified)i=9;step=i;page='flow';p.stage=i;query='';draw();scrollTo(0,0)}
+function report(){return 'SYNTHETIC DEMO • '+(step===11?'Referral letter':p.Template||'Clinical notes')+'\n'+(step===11?'To '+(p.Destination||'________')+'\nReason for referral — '+(p['Referral reason']||'________')+'\n':'')+groups.slice(0,step+1).map((g,i)=>g.filter(k=>p[k]&&k!=='Template').map(k=>k+' — '+p[k]).join('\n')).filter(Boolean).join('\n\n')}
+async function copyOut(){try{await navigator.clipboard.writeText($('#output').innerText);$('#copymsg').textContent='Copied'}catch{$('#copymsg').textContent='Select the text and copy manually.'}}
+function output(s,print=false){return '<section class="panel print"><pre id="output">'+esc(s)+'</pre><div class="wrap">'+B('Copy','copyOut()','ClipboardPenLine')+(print?B('Print / Save PDF','window.print()'):'')+'<small id="copymsg"></small></div></section>'}
+function verify(){if(!p['Reviewer alias']||!p['Red flag status']||!p['Chief complaint']||!p['Emergency assessment findings'])return alert('Complete the complaint, red flag status, assessment findings and reviewer alias first.')
+if(confirm('Record manual review of this synthetic case? Automated safety checks remain unavailable.')){p.verified=true;flow(10)}}
+const blocked='No approved dosing rules. Dose, frequency, volume, limits and adjustments are disabled. Verify units and the original reference independently.'
+const interaction='Interaction database unavailable. Drug, food, disease, allergy and duplicate therapy risks remain unknown. Manual review required.'
+function workflow(){
+let i=step,r=p['Red flag status']
+return '<small>Step '+(i+1)+' of 12 · Synthetic data only · Clears after 15 minutes idle</small><div class="tabs" style="margin-top:14px">'+steps.map((s,j)=>B((j+1)+' '+s,'flow('+j+')','',i===j?'on':'')).join('')+'</div>'+
+(i?note(esc([p['Case alias']||'Demo case',p.Age&&p.Age+' '+(p['Age unit']||''),p['Weight (kg)']&&p['Weight (kg)']+' kg',p['Chief complaint'],p['Selected medication']].filter(Boolean).join(' · '))):'')+
+(r&&r!=='None identified by clinician'?'<div class="notice danger">'+I('Siren')+' Red flags — '+esc(r)+' · Emergency review required</div>':'')+
+([0,1,2,3].includes(i)?note('Clinician-entered assessment only. No automated triage or diagnosis. Review emergency concerns first.',true)+go(7,'Emergency references','Siren','danger'):i===4?libraryView(library.topics,[0]):i===5?links(0):i===6?libraryView(library.drugs,[1,2]):i===7?note(blocked,true)+links(1):i===8?note(interaction,true)+links(1,2):i===9?note('Manual demonstration only. Unfilled fields are omitted. Automated checks have not run.',true)+panel('<pre>'+esc(report().replace('Clinical notes','Review'))+'</pre>'):'')+
+panel(fields(groups[i]))+(i>=10?output(report(),true):'')+
+'<div class="wrap">'+(i?B('Back','flow('+(i===9&&p.branch===5?5:i-1)+')','ArrowLeft'):'')+
+(i===9?B('Record doctor review','verify()','ShieldCheck','primary'):i===11?B('End consultation','endCase()','Check','primary'):B(steps[i+1],'flow('+(i+1)+')','ChevronRight','primary'))+
+(i===4?B('Medication Reference','flow(6)','Pill'):i===5?B('Doctor Verification','p.branch=5;flow(9)','ShieldCheck'):i===8?B('Review investigations','p.branch=8;flow(5)'):'')+'</div>'}
+function entries(rows,src=[0]){
+return rows.map(s=>{let [a,b,c]=s.split('|'),term=library.terms.includes(s),drug=library.drugs.includes(a)
+return '<details data-find="'+esc(s)+'"><summary>'+esc(a)+(b?' · '+esc(b):'')+'</summary>'+(term?'<p>'+esc(c||'English ↔ Bahasa Melayu')+'</p>'+B('Pronounce','speak('+JSON.stringify(a)+')'):note(drug?'Strength, indications, dosing, contraindications, precautions, interactions, registration and prescribing category require verification.':'Topic index only. Check coverage, edition, assessment, investigations, treatment, referral and notification criteria at the source.')+links(...(drug?[1,2]:src)))+'<div class="wrap">'+B(pref.saved.includes(s)?'Remove bookmark':'Bookmark','bookmark(this,'+JSON.stringify(s)+')','Star')+(page==='flow'&&drug?B('Select medication','change("Selected medication",'+JSON.stringify(s)+');draw()','Plus'):'')+'</div></details>'}).join('')}
+function speak(s){if(!window.speechSynthesis)return alert('Speech unavailable');let u=new SpeechSynthesisUtterance(s);u.lang='en-GB';speechSynthesis.speak(u)}
+function bookmark(btn,s){pref.saved=pref.saved.includes(s)?pref.saved.filter(x=>x!==s):[...pref.saved,s];save();btn.textContent=pref.saved.includes(s)?'Remove bookmark':'Bookmark'}
+function libraryView(rows,src){return search('Filter this library')+none+'<div style="max-height:420px;overflow:auto">'+entries(rows,src)+'</div>'}
+function compute(e){e.preventDefault();let f=new FormData(e.target),x=Number(f.get('x')),y=Number(f.get('y'))
+try{let n=calculate(calc,x,y);$('#answer').innerHTML=output((calc==='BMI'?x+' kg ÷ ('+y+' ÷ 100)² = '+n.toFixed(2)+' kg/m²':x+' '+calc.split(' ')[0]+' = '+Number(n.toPrecision(12))+' '+calc.split(' ')[2]))}catch(err){$('#answer').textContent=err.message}}
+function calculator(){
+let bmi=calc==='BMI'
+return '<div class="tabs">'+['BMI','kg → g','g → mg','mL → L','cm → m'].map(k=>B(k,'calc="'+k+'";draw()','',calc===k?'on':'')).join('')+'</div>'+panel('<h3>'+(bmi?'Body mass index':'Metric conversion')+'</h3><p>'+(bmi?'Adult demonstration · kg ÷ (cm ÷ 100)² · No diagnostic interpretation.':'SI units · '+({'kg → g':'× 1,000','g → mg':'× 1,000','mL → L':'÷ 1,000','cm → m':'÷ 100'})[calc]+' · Positive quantities only. No dose conversion.')+'</p><form onsubmit="compute(event)" oninput="document.querySelector(\'#answer\').innerHTML=\'\'" onreset="document.querySelector(\'#answer\').innerHTML=\'\'"><div class="fields"><label>'+(bmi?'Weight (kg)':calc.split(' ')[0])+'<input type=number required step=any name=x></label>'+(bmi?'<label>Height (cm)<input type=number required step=any name=y></label>':'')+'</div><br><button class="primary">Calculate</button> <button type=reset>Reset</button></form><div id="answer" aria-live="polite"></div>'+(bmi?'<a href="https://www.cdc.gov/bmi/about/" target="_blank" rel="noreferrer">CDC · International formula reference ↗</a>':'<a href="https://www.bipm.org/en/measurement-units/si-prefixes" target="_blank" rel="noreferrer">BIPM · SI prefixes ↗</a>'))}
+function atlas(){let spots=[[110,32],[122,106],[93,90],[92,138],[110,22],[47,139]]
+return panel('<div class="wrap"><svg style="width:235px;height:380px" viewBox="0 0 220 380"><g fill="#bce8e6" stroke="#399896" stroke-width="2"><ellipse cx="110" cy="33" rx="23" ry="28"/><path d="M100 58L67 72 35 189 51 193 78 115 73 215 85 365 104 365 110 235 116 365 135 365 147 215 142 115 169 193 185 189 153 72 120 58Z"/></g>'+spots.map(([x,y],i)=>'<circle onclick="pick='+i+';draw()" cx="'+x+'" cy="'+y+'" r="9" fill="'+(pick===i?'#d56231':'#087774')+'" style="cursor:pointer"/>').join('')+'</svg><div class="grow"><h2>'+library.terms[pick].split('|').join(' · ')+'</h2>'+search('Find structure')+spots.map((_,i)=>'<div data-find="'+library.terms[i]+'">'+B(library.terms[i].split('|')[0],'pick='+i+';draw()','','plain')+'</div>').join('')+'</div></div>')+note('Anterior schematic only. Markers select terms, not precise organ boundaries. Verified 3D models, layers and clinical annotations pending.')}
+
+const subjects={6:'Full blood count|Renal function|Liver function|Lipid profile|Blood glucose|HbA1c|Electrolytes|Thyroid function|Urinalysis|Arterial blood gas|Coagulation|Inflammatory markers|Cardiac biomarkers',8:'Dengue|Measles|Influenza|HFMD|Tuberculosis|COVID-19|Chickenpox|Rubella|Malaria|Leptospirosis|Chikungunya|Hepatitis|HIV|Typhoid|Pertussis|Diphtheria|Notification requirements',9:'Growth charts|Development milestones|Paediatric ranges|Neonatal care|Childhood fever|Infections|Vaccination|Dehydration|Paediatric emergency',10:'Antenatal care|Pregnancy risk|Gestational diabetes|Pre-eclampsia|Medication in pregnancy|Breastfeeding|Postnatal care|Menstrual disorders|Family planning|Gestational age and delivery date',11:'National Immunisation Programme|Childhood schedule|Adult vaccination|Catch-up|Pregnancy|Travel|Contraindications|Adverse event reporting',15:'X-ray|ECG|CT scan|MRI|Ultrasound',18:'Emergency referral|Urgent referral|Routine referral|Specialist criteria|Required investigations|Facility directory',21:'Hypertension|Acute coronary syndrome|Heart failure|Dyslipidaemia',22:'Asthma|COPD|Pneumonia',23:'Diabetes mellitus|Thyroid disorders|Obesity',24:'Chronic kidney disease|Acute kidney injury',25:'Stroke|Epilepsy',26:'Gastritis|GERD|Gastroenteritis',27:'Dermatitis|Psoriasis|Skin infections',28:'Arthritis|Fracture|Gout',29:'Depression|Anxiety',30:'Glaucoma|Cataract|Retinopathy',31:'Otitis media|Rhinitis|Hearing loss',32:'Anaemia|Coagulation|Thalassaemia',33:'Breast cancer|Colorectal cancer|Lung cancer',34:'Venepuncture|Cannulation|Suturing',35:'Antimicrobial stewardship|Respiratory infections|Urinary tract infection|Surgical prophylaxis',36:'Glasgow Coma Scale|APGAR|NEWS2|CURB-65|CHA₂DS₂-VASc|HAS-BLED|Wells score|Child-Pugh',37:'Obesity|Diabetes mellitus|Malnutrition',38:'Wound assessment|Dressings|Diabetic foot',40:'Diabetes mellitus|Hypertension|Asthma|Smoking cessation'}
+function moduleView(id){
+let ix=({2:7,3:1,16:10,18:11,12:8})[id],caseBtn=ix?B(consult?'Open consultation step':'Start synthetic consultation',consult?'flow('+ix+')':'fresh()','Stethoscope','primary'):''
+let head=consult?B('Resume case','flow(p.stage||0)','ArrowLeft','plain'):''
+if(id===13||id===39)return head+calculator()
+if(id===5)return head+atlas()
+if(id===14)return head+libraryView(library.terms)
+if(id===4)return head+links(0,3)+libraryView(library.topics,[0])
+if(id===7)return head+note('Emergency protocols unavailable offline. Use your approved facility pathway. These links open source portals, not emergency instructions.',true)+links(4,0)+libraryView(library.emergency,[4,0])
+if(id===1)return head+links(1,2)+note('Synthetic directory · Select two names to compare source availability.')+pair(false)+libraryView(library.drugs,[1])
+if(id===2)return head+note(blocked,true)+caseBtn+links(1,2)
+if(id===12)return head+note(interaction,true)+pair(true)+caseBtn+links(1,2)
+if(id===16||id===3)return head+note('Patient information is available in Consultation mode only. Doctor review precedes documentation.')+caseBtn+panel((id===16?options.Template:groups[1]).join(' · '))
+if(id===17)return head+note('AI is disconnected. Local dictionary and source lookup only. Do not enter patient information.')+panel('<form onsubmit="ask(event)"><label>Question or term<input required name=q autocomplete=off></label><br><button class="primary">Search local sources</button></form><div id=reply></div>')
+if(id===19)return head+panel('<h3>Vocabulary practice · '+pref.score+' correct</h3><p>Which term means '+library.terms[pick].split('|')[1]+'?</p><div class="wrap">'+[pick,(pick+1)%20,(pick+3)%20].sort((a,b)=>library.terms[a].localeCompare(library.terms[b])).map(i=>B(library.terms[i].split('|')[0],'quiz('+i+')')).join('')+'</div><p id=feedback></p>')+ '<h2>Bookmarks</h2>'+entries(pref.saved)
+if(id===20)return head+note('Live feed disconnected. Open each publication for dates, recalls and revision history.')+links(0,2,1,3,4)
+return head+caseBtn+(id===6&&consult?lab():'')+note(({6:'Use Consultation mode to compare a synthetic result with a supplied laboratory range.',8:'Notification rules and deadlines unverified. Reminders disabled.',15:'Licensed imaging examples unavailable.',36:'Scores disabled pending validation.'})[id]||'Reference index · Clinical content requires verification.')+links(...(id===35?[3,1]:[0,4]))+libraryView(subjects[id].split('|'),id===35?[3]:[0,4])+ '<div class="wrap">'+go(4,'KKM Guidelines','BookOpen')+go(14,'Dictionary','BookA')+go(13,'Calculators','Calculator')+'</div>'}
+function pair(check){return panel('<div class="fields">'+['A','B'].map(x=>'<label>Medicine '+x+'<select class=med onchange="compare('+check+')"><option value="">Select…</option>'+library.drugs.map(d=>'<option>'+d+'</option>').join('')+'</select></label>').join('')+'</div><div id=comparison></div>')}
+function compare(check){let a=Array.from(document.querySelectorAll('.med'),x=>x.value);$('#comparison').innerHTML=a.every(Boolean)?a[0]===a[1]?note('Same name selected twice. Review duplicate entry.',true):check?note(a.join(' + ')+' · '+interaction):'<div class="fields">'+a.map(x=>panel('<b>'+x+'</b><p>Strength, category and dose unverified</p>'+links(1))).join('')+'</div>':''}
+function quiz(i){if(i!==pick){$('#feedback').textContent='Try again.';return}pref.score++;save();pick=(pick+1)%20;draw();$('#feedback').textContent='Correct. Next term shown.'}
+function ask(e){e.preventDefault();let q=new FormData(e.target).get('q').trim().toLowerCase();$('#reply').innerHTML=note('Clinical answer cannot be verified. Matching index entries only.')+entries([...library.terms,...library.drugs,...library.topics].filter(x=>x.toLowerCase().includes(q)))+links(0,1)}
+function lab(){return panel('<form onsubmit="rangeCheck(event)" oninput="document.querySelector(\'#range\').textContent=\'\'"><div class="fields">'+['Test','Unit','Result','Lower limit','Upper limit'].map((x,i)=>'<label>'+x+'<input required '+(i>1?'type=number step=any':'')+'></label>').join('')+'</div><br><button>Compare with supplied range</button></form><p id=range></p>')}
+function rangeCheck(e){e.preventDefault();let [a,u,v,l,h]=Array.from(e.target.elements,x=>x.value),x=+v;$('#range').textContent=+l>=+h?'Check limits':a+' '+v+' '+u+' · '+(x<+l?'Below':x>+h?'Above':'Within')+' supplied interval · Critical thresholds unknown'}
+let drafts=[],audit=[]
+function admin(){return note('Local sandbox · Session drafts only. No authentication, approval or publishing service connected. Never include case information.')+panel('<form onsubmit="draft(event)"><div class="fields"><label>Type<select name=type><option>Medication</option><option>Disease</option><option>Guideline</option><option>Algorithm</option></select></label>'+['Title','Organisation','Revision','Official URL','Effective date','Last reviewed date','Next review date','Reviewer','Change history'].map(k=>'<label>'+k+'<input required name="'+k+'" type="'+(k.endsWith('date')?'date':k==='Official URL'?'url':'text')+'"></label>').join('')+'</div><br><button>Create draft</button></form>')+drafts.map((d,i)=>panel('<pre>'+esc(JSON.stringify(d,null,2))+'</pre>'+(d.status==='Draft'?B('Submit for review','statusDraft('+i+',"Pending review")'):'')+(d.status!=='Withdrawn'?B('Withdraw','statusDraft('+i+',"Withdrawn")'):''))).join('')+panel('<h3>Session audit</h3><pre>'+esc(audit.join('\n'))+'</pre>')}
+function draft(e){e.preventDefault();drafts.push({...Object.fromEntries(new FormData(e.target)),id:crypto.randomUUID()});statusDraft(drafts.length-1,'Draft')}
+function statusDraft(i,s){drafts[i].status=s;audit.push(new Date().toISOString()+' '+drafts[i].id+' '+s);draw()}
+
+
+
+const $=q=>document.querySelector(q),main=$('main'),dialog=$('dialog')
+let pref={fav:[1,13,4,14,12,6],recent:[],order:apps.map(a=>a.id),saved:[],name:'Dr. Nova',score:0}
+try{Object.assign(pref,JSON.parse(localStorage.medassist||'{}'))}catch{}
+function save(){try{localStorage.medassist=JSON.stringify(pref)}catch{}}
+let page='home',consult=false,p={},group=0,edit=false,last=Date.now(),step=-1,query='',calc='BMI',pick=0
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const t=(en,bm)=>pref.bm?bm:en
+const I=k=>k?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>':''
+const B=(label,action,icon='',cls='',title='')=>`<button class="${cls}" onclick="${esc(action)}" ${title?'title="'+esc(title)+'" aria-label="'+esc(title)+'"':''}>${I(icon)}${label}</button>`
+const go=(id,label,icon,cls)=>B(label,'openPage('+JSON.stringify(id)+')',icon,cls)
+const links=(...ids)=>'<div class="wrap">'+ids.map(n=>'<a target="_blank" rel="noopener noreferrer" href="'+library.sources[n][1]+'">'+library.sources[n][0]+I('ExternalLink')+'</a>').join('')+'</div>'
+const panel=s=>'<section class="panel">'+s+'</section>'
+const note=(s,w=false)=>'<div class="notice '+(w?'warn':'')+'">'+I(w?'TriangleAlert':'CircleHelp')+' '+s+'</div>'
+const search=(hint,fn='filter(this.value)',val='')=>'<div class="search">'+I('Search')+'<input autocomplete="off" type="search" aria-label="'+hint+'" placeholder="'+hint+'" value="'+esc(val)+'" oninput="'+fn+'"></div>'
+const nav=()=>[['home','House',t('Home','Utama')],['search','Search',t('Search','Cari')],['fav','Star',t('Favourites','Kegemaran')],[16+1,'Sparkles',t('AI Assistant','Pembantu AI')],['settings','Settings',t('Settings','Tetapan')]]
+const navBtn=([k,i,l])=>go(k,'<span>'+l+'</span>',i,page===k?'on':'')
+const colors=['dceeff 196ed6','ede6ff 7842cd','d6f7ee 008b78','ddf5ff 087ca8','ffe1ea da416b','eee5ff 8646d4','ffe3df d6423f','ffefd7 c66a10','d8f5f5 00818a','ffe1ef c63b84','e5edff 4264dc','ffead6 d76516','d3f6ef 008b7d','e9e6ff 6247cb']
+function card(id){
+let a=apps[id-1],[bg,c]=colors[(id-1)%colors.length].split(' '),f=pref.fav.includes(id)
+return `<div class="app" data-find="${a.name.toLowerCase()}"><button class="launch" onclick="openPage(${id})"><span class="tile" style="--t:#${bg};--c:#${c}">${I(a.icon)}</span>${a.name}</button>${edit?B('','move('+id+')','ArrowLeft','plain star','Move earlier'):B('','toggleFav('+id+')','Star','plain star '+(f?'gold':''),f?'Remove favourite':'Add favourite')}</div>`}
+const grid=ids=>ids.length?'<div class="grid '+(pref.list?'list':'')+'">'+ids.map(card).join('')+'</div>':note(t('Use the stars on apps to add favourites.','Tekan bintang untuk menambah kegemaran.'))
+function toggleFav(id){pref.fav=pref.fav.includes(id)?pref.fav.filter(x=>x!==id):[...pref.fav,id];save();draw()}
+function move(id){let a=pref.order,i=a.indexOf(id);a.splice(i,1);a.splice(i?i-1:a.length,0,id);save();draw()}
+function toggle(k){pref[k]=!pref[k];save();draw()}
+function openPage(id){page=id;step=-1;query='';edit=false;pick=0;calc=id===39?'kg → g':'BMI'
+if(typeof id==='number'){pref.recent=[id,...pref.recent.filter(x=>x!==id)].slice(0,6);save()}
+draw();scrollTo(0,0);if(id==='search')$('main input').focus()}
+function filter(q){let n=0;document.querySelectorAll('main [data-find]').forEach(el=>{el.hidden=!el.dataset.find.toLowerCase().includes(q.trim().toLowerCase());if(!el.hidden)n++});if($('#none'))$('#none').hidden=!!n}
+function universal(q){query=q;page='search';step=-1;edit=false;main.innerHTML=results();filter(q)}
+const none='<p id="none" hidden>No matches in this demo.</p>'
+function results(){return '<h1>'+t('Search','Cari')+'</h1>'+search(t('Apps, medicines, terms and topics','Aplikasi, ubat, istilah dan topik'),'query=this.value;filter(query)',query)+none+grid(pref.order)+entries([...library.terms,...library.drugs,...library.topics])}
+function mode(v){consult=v;openPage('home')}
+function modes(m=''){return '<div class="switch '+m+'">'+B(t('Reference','Rujukan'),'mode(false)','BookOpen',consult?'':'on')+B(t('Consultation','Konsultasi'),'mode(true)','Stethoscope',consult?'on':'')+'</div>'}
+function timestamp(){return new Date().toLocaleString(pref.bm?'ms-MY':'en-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})}
+function home(){
+let h=new Date().getHours(),g=h<12?t('Good morning','Selamat pagi'):h<18?t('Good afternoon','Selamat petang'):t('Good evening','Selamat malam')
+return '<section class="hero">'+skyline()+'<h1>'+g+', '+esc(pref.name)+'</h1><div class="row">'+I('CalendarDays')+'<span id="time">'+timestamp()+'</span></div><div class="wrap">'+B(t('New Patient','Pesakit Baharu'),'fresh()','UserRoundPlus','primary')+(consult&&Object.keys(p).length?B('Resume','flow(p.stage||0)','ChevronRight'):'')+'</div></section>'+
+'<div class="bar"><h2>'+t('Favourites','Kegemaran')+'</h2>'+go('fav',t('Manage','Urus'),'Pencil','plain')+'</div>'+grid(pref.fav)+
+'<div class="bar"><h2>'+t('All applications','Semua aplikasi')+' <small>('+apps.length+')</small></h2><div class="row">'+B(edit?'Done':t('Reorder','Susun'),'edit=!edit;group=0;draw()','GripVertical','plain')+B('','toggle("list")',pref.list?'LayoutGrid':'List','plain','Switch layout')+'</div></div>'+
+(edit?note('Use the arrow on a tile to move it one place earlier. The first tile moves to the end.'):'<div class="tabs">'+(pref.bm?['Semua','Alat klinikal','Rujukan','Kepakaran','Pembelajaran']:['All','Clinical tools','References','Specialties','Learning']).map((x,i)=>B(x,'group='+i+';draw()','',group===i?'on':'')).join('')+'</div>')+
+grid(pref.order.filter(id=>!group||apps[id-1].group===group))+
+(pref.recent.length?'<div class="bar"><h2>Recently used</h2></div>'+grid(pref.recent):'')+
+panel('<h3>Quick calculations</h3><div class="wrap">'+go(13,'BMI','Calculator')+go(39,'Unit conversion','ArrowLeftRight')+'</div>')+panel('<h3>Guideline updates & drug safety</h3><p>Check the official portals for current notices.</p>'+links(0,2,1))}
+function settings(){return panel('<label>'+t('Display name','Nama paparan')+'<input maxlength="24" value="'+esc(pref.name)+'" onchange="pref.name=this.value.trim()||&quot;Doctor&quot;;save();draw()"></label><div class="wrap">'+B(pref.dark?'Light mode':'Dark mode','toggle("dark")',pref.dark?'Sun':'Moon')+B(pref.bm?'English':'Bahasa Melayu','toggle("bm")','Languages')+B('Clear recent apps','pref.recent=[];save();draw()','Trash2')+B('End consultation','endCase()','LockKeyhole')+go('admin','Reference admin','ShieldCheck')+'</div>')+note('Synthetic cases only. Case fields stay in memory and clear after 15 minutes of inactivity. Local preferences include app history and bookmarks. Clinical content remains in English. No MOH endorsement or clinical approval.')}
+function draw(){
+document.body.className=(pref.dark?'dark ':'')+(pref.slim?'slim':'')
+document.documentElement.lang=pref.bm?'ms':'en'
+let n=nav()
+$('aside').innerHTML='<div class="brand"><div class="logo">'+I('Activity')+'</div><span>MedAssist <b>MY</b></span></div>'+n.slice(0,3).map(navBtn).join('')+navBtn(['recent','Clock3',t('Recent','Terkini')])+navBtn(n[3])+'<small>'+t('QUICK ACCESS','AKSES PANTAS')+'</small>'+[1,4,13,20].map(k=>navBtn([k,apps[k-1].icon,['Drug Directory','KKM Guidelines','Calculators','MOH Updates'][[1,4,13,20].indexOf(k)]])).join('')+'<div class="grow"></div>'+navBtn(n[4])+'<small>PULSEFORGE STUDIO<br>DEMO · SYNTHETIC ONLY</small>'
+$('footer').innerHTML=n.map(navBtn).join('')
+$('header').innerHTML=B('','toggle("slim")','PanelLeft','plain menu','Toggle sidebar')+go('home','','Activity','compact logo')+search(t('Search apps, drugs, guidelines…','Cari aplikasi, ubat, panduan…'),'universal(this.value)',query)+'<div class="grow"></div>'+modes()+go(7,'<span>'+t('Emergency','Kecemasan')+'</span>','Siren','danger')+B('','toggle("dark")',pref.dark?'Sun':'Moon','plain theme','Toggle theme')+go('settings',esc(pref.name.replace(/^Dr\.?( )?/i,'').split(' ').map(s=>s[0]).join('').slice(0,2).toUpperCase()||'MY'),'','avatar')
+let title=apps[page-1]?.name||({fav:t('Favourites','Kegemaran'),recent:'Recently used',settings:t('Settings','Tetapan'),admin:'Reference administration',flow:steps[step]})[page]
+main.innerHTML=modes('compact')+(page==='home'?home():page==='search'?results():'<div class="row">'+go('home',t('Home','Utama'),'ArrowLeft','plain')+'<small> / &nbsp; '+(consult?'Consultation':'Reference')+' · Demo</small></div><div class="bar"><h1>'+title+'</h1>'+(consult?B('New Patient','fresh()','UserRoundPlus'):'')+'</div>'+({fav:()=>grid(pref.fav)+'<h2 style="margin:25px 0 12px">Add applications</h2>'+grid(pref.order.filter(id=>!pref.fav.includes(id))),recent:()=>pref.recent.length?grid(pref.recent):note('Open an app to see it here.'),settings,admin,flow:workflow}[page]||(()=>moduleView(page)))())+'<p class="muted" style="margin-top:24px">MedAssist MY · PulseForge Studio · '+t('Synthetic demo only · Not for clinical use','Demo sintetik sahaja · Bukan untuk kegunaan klinikal')+'</p>'
+if(page==='search')filter(query)}
+function clearCase(){p={};consult=false;dialog.close();openPage('home')}
+function endCase(){if(confirm('Clear the entire synthetic case?'))clearCase()}
+function fresh(){if(Object.keys(p).length&&!confirm('Clear the previous case and start a new patient?'))return;p={};consult=true;flow(0)}
+for(let e of ['pointerdown','keydown','input'])document.addEventListener(e,()=>{if(Date.now()-last>=900000&&consult)clearCase();last=Date.now()},true)
+setInterval(()=>{if($('#time'))$('#time').textContent=timestamp();if(Object.keys(p).length&&Date.now()-last>=900000)clearCase()},10000)
+addEventListener('pagehide',()=>{if(Object.keys(p).length)clearCase()})
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();$('header input').focus()}})
+draw()
+if(location.protocol.startsWith('http')&&navigator.serviceWorker)navigator.serviceWorker.register('./service-worker.js').catch(()=>{})
+
+</script></body></html>
+

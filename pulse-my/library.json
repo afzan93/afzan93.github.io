@@ -1,0 +1,108 @@
+{
+  "sources": [
+    [
+      "KKM • Clinical practice guidelines",
+      "https://jknsabah.moh.gov.my/hqe1/panduan-amalan-klinikal-cpg"
+    ],
+    [
+      "FUKKM • Medicines formulary",
+      "https://pharmacy.moh.gov.my/ms/apps/fukkm"
+    ],
+    [
+      "NPRA • Drug safety alerts",
+      "https://www.npra.gov.my/index.php/en/health-professionals/safety-alertsen.html"
+    ],
+    [
+      "MOH • National Antimicrobial Guideline",
+      "https://sites.google.com/moh.gov.my/nag/home"
+    ],
+    [
+      "MOH • Malaysia",
+      "https://www.moh.gov.my/"
+    ]
+  ],
+  "terms": [
+    "Heart|Jantung|Cor",
+    "Lung|Paru-paru|Pulmo",
+    "Kidney|Buah pinggang|Ren",
+    "Liver|Hati|Hepar",
+    "Brain|Otak|Cerebrum (cerebral hemispheres)",
+    "Skin|Kulit|Cutis",
+    "Blood pressure|Tekanan darah|BP",
+    "Body mass index|Indeks jisim badan|BMI",
+    "Heart rate|Kadar denyutan jantung|HR",
+    "Respiratory rate|Kadar pernafasan|RR",
+    "Diabetes mellitus|Kencing manis|DM",
+    "Hypertension|Tekanan darah tinggi|High blood pressure",
+    "Headache|Sakit kepala|",
+    "Fever|Demam|",
+    "Cough|Batuk|",
+    "Shortness of breath|Sesak nafas|SOB",
+    "Chest pain|Sakit dada|",
+    "Full blood count|Kiraan darah penuh|FBC",
+    "Electrocardiogram|Elektrokardiogram|ECG",
+    "Bone|Tulang|Os"
+  ],
+  "topics": [
+    "Diabetes mellitus",
+    "Hypertension",
+    "Dyslipidaemia",
+    "Obesity",
+    "Asthma",
+    "COPD",
+    "Pneumonia",
+    "Dengue",
+    "Influenza",
+    "Measles",
+    "HFMD",
+    "COVID-19",
+    "Tuberculosis",
+    "Malaria",
+    "Leptospirosis",
+    "Melioidosis",
+    "Urinary tract infection",
+    "Chronic kidney disease",
+    "Acute kidney injury",
+    "Stroke",
+    "Acute coronary syndrome",
+    "Heart failure",
+    "Thyroid disorders",
+    "Gastroenteritis",
+    "Gastritis",
+    "GERD",
+    "Arthritis",
+    "Gout",
+    "Depression",
+    "Anxiety",
+    "Epilepsy",
+    "Dermatology",
+    "Primary care"
+  ],
+  "drugs": [
+    "Amoxicillin",
+    "Aspirin",
+    "Atorvastatin",
+    "Cetirizine",
+    "Metformin",
+    "Paracetamol",
+    "Salbutamol"
+  ],
+  "emergency": [
+    "ABCDE assessment",
+    "Cardiac arrest",
+    "Anaphylaxis",
+    "Sepsis",
+    "Shock",
+    "Acute asthma",
+    "Hypoglycaemia",
+    "Diabetic emergencies",
+    "Seizures",
+    "Stroke",
+    "Acute coronary syndrome",
+    "Poisoning",
+    "Trauma",
+    "Paediatric emergencies",
+    "Obstetric emergencies"
+  ]
+}
+
