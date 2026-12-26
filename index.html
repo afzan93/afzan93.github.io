@@ -52,8 +52,10 @@ main{display:grid;grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:20
 <label>Max (USL)<input id="usl" type="number" step="any" required></label>
 </div>
 <label for="readings">Individual measurements</label>
-<p class="hint" id="hint">Use the same units as the limits. Paste readings in measurement order, separated by commas, spaces, or new lines.</p>
-<textarea id="readings" aria-describedby="hint" placeholder="10.02&#10;9.99&#10;10.04" required></textarea>
+<p class="hint" id="hint">Use the same units as the limits. Paste one verified reading per line in measurement order, using a decimal point (e.g. 10.02). Do not paste multiple columns; resolve any missing or unverified reading before calculating.</p>
+<textarea id="readings" aria-describedby="hint importStatus" placeholder="10.02&#10;9.99&#10;10.04" required></textarea>
+<label style="margin-top:12px" for="expected">Expected reading count (optional)<input id="expected" type="number" min="2" step="1" inputmode="numeric" placeholder="e.g. 30"></label>
+<p class="hint" id="importStatus" role="status" aria-live="polite">No readings entered.</p>
 <div class="actions"><button type="submit">Calculate</button><button id="example" type="button">Load example</button></div>
 <p class="notice" role="alert" id="error"></p>
 </form>
@@ -266,20 +268,60 @@ function resetResults() {
   for (const id of [...resultPanels, ...noteIds]) byId(id).hidden = true;
   byId('empty').hidden = false;
 }
+function parseReadings(raw, expected) {
+  const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  // A single final line ending is a normal spreadsheet paste terminator.
+  // Do not trim the entire input: a blank data row must remain visible.
+  let text = raw.replace(/\r\n?/g, '\n');
+  if (text.endsWith('\n')) text = text.slice(0, -1);
+  if (text === '') return {values:[], error:'Enter at least two valid readings.', count:0};
+  const rows = text.split('\n'), values = [];
+  const bad = [];
+  rows.forEach((row,i) => {
+    let token = row.trim();
+    let reason = '';
+    if (row.includes('\t')) reason = 'multiple columns or tab';
+    else if (!token) reason = 'missing reading';
+    else if (row.includes(',')) reason = 'comma detected; use a decimal point and one reading per line';
+    else if (!numeric.test(token) || !Number.isFinite(Number(token))) reason = 'invalid or unverified reading';
+    if (reason) bad.push('Row '+(i+1)+': '+reason);
+    else values.push(Number(token));
+  });
+  if (bad.length) {
+    const shown=bad.slice(0,10).join('; ');
+    return {values, count:rows.length, error:shown+(bad.length>10?'; plus '+(bad.length-10)+' more row(s).':'.')};
+  }
+  if (values.length < 2) return {values,count:rows.length,error:'Enter at least two valid readings.'};
+  if (expected !== '' && (!Number.isSafeInteger(Number(expected)) || Number(expected)<2))
+    return {values,count:rows.length,error:'Expected reading count must be a whole number of at least 2.'};
+  if (expected !== '' && values.length !== Number(expected))
+    return {values,count:rows.length,error:'Reading count mismatch: expected '+expected+', found '+values.length+'. Check the source before calculating.'};
+  return {values,count:rows.length,error:''};
+}
+function showImportStatus() {
+  const raw = byId('readings').value;
+  const input = parseReadings(raw, byId('expected').value);
+  const status = byId('importStatus');
+  status.textContent = raw === '' ? 'No readings entered.' :
+    'Rows detected: '+input.count+' · Valid numeric readings: '+input.values.length+
+    (input.error ? ' · Review required.' : ' · Confirm count and original measurement order before Calculate.');
+  status.style.color = raw !== '' && input.error ? '#9e3024' : '';
+  return input;
+}
 byId('form').addEventListener('input', () => {
   byId('error').textContent = '';
   if (analysis) resetResults();
+  showImportStatus();
 });
 byId('form').addEventListener('submit', event => {
   event.preventDefault();
   resetResults();
   const [lsl, nom, usl] = ['lsl','nom','usl'].map(id => byId(id).valueAsNumber);
-  const tokens = byId('readings').value.trim().split(/[\s,]+/).filter(Boolean);
-  const values = tokens.map(Number);
-  const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  const imported = showImportStatus();
+  const values = imported.values;
   let error = '';
   if (!(lsl < usl && lsl <= nom && nom <= usl)) error = 'Enter Min < Max and a nominal value within those limits.';
-  else if (values.length < 2 || tokens.some((token, index) => !numeric.test(token) || !Number.isFinite(values[index]))) error = 'Enter at least two valid numeric readings.';
+  else if (imported.error) error = imported.error;
   if (error) { byId('error').textContent = error; return; }
   const result = calculate(values, lsl, usl);
   if (![result.mean,result.sigma,result.lower,result.upper,result.rangeUpper].every(Number.isFinite)) {
@@ -314,6 +356,7 @@ byId('form').addEventListener('submit', event => {
 byId('example').addEventListener('click', () => {
   byId('lsl').value = 9.8; byId('nom').value = 10; byId('usl').value = 10.2;
   byId('readings').value = [9.99,10.01,10.03,9.98,10.02,10.04,10.01,10.05,10.02,9.97,10.01,10.02,9.99,10,10.04,10.02,9.98,10.03,10.01,10.04,10.16,10.02,10.03,9.99,10.02].join('\n');
+  byId('expected').value = 25;
   byId('form').requestSubmit();
 });
 function preparePrint() {
